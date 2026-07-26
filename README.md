@@ -38,7 +38,7 @@ Stats ("sympathy toward K", "friendship", any scale you invent) become Ren'Py va
 | 4 | Logic — choices with effects, conditions, validation | ✅ done |
 | 5 | Comfort — themes, zoom, undo, autosave, search, minimap | ✅ done |
 | 6 | Preview — play your story inside Loom | ✅ done |
-| 7 | Full export — branching, stats, assets, problem report | ⬜ |
+| 7 | Game settings — title, window size, icon, font | ✅ done |
 | 8 | Polish — templates, statistics, installer | ⬜ |
 
 ## What export produces
@@ -52,8 +52,10 @@ game/
   ├ characters.rpy    define nora = Character("Nora", color="#f2a5c4")
   ├ variables.rpy     default sympathy_k = 0
   ├ images.rpy        image bg_park = "loom/backgrounds/park.png"
+  ├ options.rpy       game title, window size, icon, font
+  ├ effects.rpy       flash and blackout for Action blocks
   ├ story.rpy         the story itself: label, scene, show, menu, jump
-  ├ backgrounds/ sprites/ cg/ music/ sounds/
+  ├ backgrounds/ sprites/ cg/ music/ sounds/ fonts/
 ```
 
 Everything under `loom/` is rewritten on every export, so editing it by hand is pointless.

@@ -4,12 +4,14 @@ import { useProject } from '../store/project';
 import { NodeInspector } from './inspector/NodeInspector';
 import { AssetsPanel } from './panels/AssetsPanel';
 import { CharactersPanel } from './panels/CharactersPanel';
+import { GamePanel } from './panels/GamePanel';
 import { VariablesPanel } from './panels/VariablesPanel';
 
 const TABS = [
   { id: 'characters', labelKey: 'panel.characters' },
   { id: 'variables', labelKey: 'panel.variables' },
   { id: 'assets', labelKey: 'panel.assets' },
+  { id: 'game', labelKey: 'panel.game' },
 ] as const;
 
 export function InspectorPanel() {
@@ -62,6 +64,7 @@ export function InspectorPanel() {
         {activeTab === 'characters' && <CharactersPanel />}
         {activeTab === 'variables' && <VariablesPanel />}
         {activeTab === 'assets' && <AssetsPanel />}
+        {activeTab === 'game' && <GamePanel />}
       </div>
     </aside>
   );

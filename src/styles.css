@@ -665,6 +665,13 @@ button {
   background: var(--bg);
 }
 
+.thumb--large {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  align-self: flex-start;
+}
+
 /* ── Ассеты ──────────────────────────────────────────────── */
 
 .asset-grid {

@@ -88,18 +88,21 @@ ipcMain.handle('project:save', async (_event, { filePath, content, suggestedName
   return { canceled: false, filePath: target };
 });
 
-const IMAGE_FILTERS = [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }];
-const AUDIO_FILTERS = [{ name: 'Audio', extensions: ['ogg', 'mp3', 'wav', 'opus'] }];
+const PICK_FILTERS = {
+  image: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+  audio: [{ name: 'Audio', extensions: ['ogg', 'mp3', 'wav', 'opus'] }],
+  font: [{ name: 'Fonts', extensions: ['ttf', 'otf'] }],
+};
 
 ipcMain.handle('project:setDir', (_event, dir) => {
   projectDir = dir || null;
 });
 
 /** Показывает диалог выбора файлов. Ничего не копирует — только возвращает пути. */
-ipcMain.handle('assets:pick', async (_event, { audio }) => {
+ipcMain.handle('assets:pick', async (_event, { filter }) => {
   const result = await dialog.showOpenDialog(mainWindow ?? undefined, {
     properties: ['openFile', 'multiSelections'],
-    filters: audio ? AUDIO_FILTERS : IMAGE_FILTERS,
+    filters: PICK_FILTERS[filter] ?? PICK_FILTERS.image,
   });
   if (result.canceled) return { canceled: true };
 

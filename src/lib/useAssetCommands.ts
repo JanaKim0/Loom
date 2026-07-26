@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useI18n } from '../i18n';
 import { useProject } from '../store/project';
 import type { Asset, AssetKind } from '../types/project';
-import { copyAssetFile, isDesktop, pickAssetFiles } from './fileAccess';
+import { copyAssetFile, isDesktop, pickAssetFiles, type PickFilter } from './fileAccess';
 import { toCodeName, uniqueCodeName } from './translit';
 
 const FOLDER: Record<AssetKind, string> = {
@@ -11,6 +11,17 @@ const FOLDER: Record<AssetKind, string> = {
   cg: 'cg',
   music: 'music',
   sound: 'sounds',
+  font: 'fonts',
+};
+
+/** Какой фильтр показать в диалоге выбора файлов для каждого вида ассета. */
+const PICK_FILTER: Record<AssetKind, PickFilter> = {
+  background: 'image',
+  sprite: 'image',
+  cg: 'image',
+  music: 'audio',
+  sound: 'audio',
+  font: 'font',
 };
 
 export const AUDIO_KINDS: AssetKind[] = ['music', 'sound'];
@@ -31,7 +42,7 @@ export function useAssetCommands() {
         return;
       }
 
-      const files = await pickAssetFiles(AUDIO_KINDS.includes(kind));
+      const files = await pickAssetFiles(PICK_FILTER[kind]);
       if (!files.length) return;
 
       const taken = new Set(state.project.assets.map((asset) => asset.path));

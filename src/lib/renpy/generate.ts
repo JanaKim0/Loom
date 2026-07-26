@@ -47,6 +47,7 @@ const ASSET_FOLDER: Record<Asset['kind'], string> = {
   cg: 'cg',
   music: 'music',
   sound: 'sounds',
+  font: 'fonts',
 };
 
 const POSITIONS: StagePosition[] = ['left', 'center', 'right'];
@@ -170,6 +171,8 @@ export function buildExportPlan(project: LoomProject): ExportPlan {
   }
   files.push({ path: 'game/loom/images.rpy', content: HEADER + imageLines.join('\n') + '\n' });
 
+  files.push(optionsFile(project));
+
   files.push({
     path: 'game/loom/effects.rpy',
     content:
@@ -215,6 +218,47 @@ export function buildExportPlan(project: LoomProject): ExportPlan {
   }));
 
   return { files, copies, warnings, startLabel };
+}
+
+/**
+ * Настройки игры: заголовок окна, размер, иконка, шрифт.
+ * Лежат в game/loom/, чтобы не спорить с настоящим options.rpy проекта.
+ */
+function optionsFile(project: LoomProject): ExportFile {
+  const game = project.meta.game;
+  const lines: string[] = [
+    `define config.name = _("${escapeText(project.meta.title || 'Loom')}")`,
+    `define config.version = "${escapeText(game.version)}"`,
+  ];
+
+  if (project.meta.author.trim()) {
+    lines.push(`define gui.about = _("${escapeText(project.meta.author)}")`);
+  }
+
+  const icon = project.assets.find((asset) => asset.id === game.iconAssetId);
+  if (icon) {
+    lines.push(`define config.window_icon = "loom/${ASSET_FOLDER[icon.kind]}/${fileName(icon.path)}"`);
+  }
+
+  const font = project.assets.find((asset) => asset.id === game.fontAssetId);
+  if (font) {
+    const path = `loom/fonts/${fileName(font.path)}`;
+    lines.push(
+      `define gui.text_font = "${path}"`,
+      `define gui.name_text_font = "${path}"`,
+      `define gui.interface_text_font = "${path}"`,
+    );
+  }
+
+  // Размер окна задаётся до инициализации интерфейса, поэтому init -2.
+  lines.push(
+    '',
+    'init -2 python:',
+    `    config.screen_width = ${Math.round(game.width)}`,
+    `    config.screen_height = ${Math.round(game.height)}`,
+  );
+
+  return { path: 'game/loom/options.rpy', content: HEADER + lines.join('\n') + '\n' };
 }
 
 interface Context {

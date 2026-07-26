@@ -11,6 +11,7 @@ import {
   type Asset,
   type Character,
   type Edge,
+  type GameSettings,
   type LoomProject,
   type StoryNode,
   type Variable,
@@ -42,6 +43,8 @@ export type ProjectAction =
   | { type: 'reset' }
   | { type: 'saved'; filePath: string }
   | { type: 'setTitle'; title: string }
+  | { type: 'setAuthor'; author: string }
+  | { type: 'updateGame'; game: GameSettings }
   | { type: 'addNode'; node: StoryNode }
   | { type: 'moveNodes'; positions: Record<string, { x: number; y: number }> }
   | { type: 'renameNode'; id: string; title: string }
@@ -142,6 +145,18 @@ function applyAction(state: ProjectState, action: ProjectAction): ProjectState {
       return touch(state, {
         ...state.project,
         meta: { ...state.project.meta, title: action.title },
+      });
+
+    case 'setAuthor':
+      return touch(state, {
+        ...state.project,
+        meta: { ...state.project.meta, author: action.author },
+      });
+
+    case 'updateGame':
+      return touch(state, {
+        ...state.project,
+        meta: { ...state.project.meta, game: action.game },
       });
 
     case 'addNode': {
@@ -300,10 +315,19 @@ function applyAction(state: ProjectState, action: ProjectAction): ProjectState {
         ...character,
         sprites: character.sprites.filter((sprite) => sprite.assetId !== action.id),
       }));
+      const game = state.project.meta.game;
       return touch(state, {
         ...state.project,
         assets,
         characters,
+        meta: {
+          ...state.project.meta,
+          game: {
+            ...game,
+            iconAssetId: game.iconAssetId === action.id ? null : game.iconAssetId,
+            fontAssetId: game.fontAssetId === action.id ? null : game.fontAssetId,
+          },
+        },
         nodes: state.project.nodes.map((node) => dropAsset(node, action.id)),
       });
     }

@@ -5,7 +5,7 @@ import { useProject } from '../../store/project';
 import type { AssetKind } from '../../types/project';
 import { RemoveButton } from '../ui';
 
-const KINDS: AssetKind[] = ['background', 'sprite', 'cg', 'music', 'sound'];
+const KINDS: AssetKind[] = ['background', 'sprite', 'cg', 'music', 'sound', 'font'];
 
 export function AssetsPanel() {
   const { t } = useI18n();

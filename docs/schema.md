@@ -33,6 +33,19 @@ Source of truth: [`src/types/project.ts`](../src/types/project.ts).
 | `author` | Author |
 | `createdAt`, `updatedAt` | ISO dates |
 | `startNodeId` | Which node the story starts from |
+| `game` | Settings of the game itself (below) |
+
+### meta.game
+
+| Field | Meaning |
+|---|---|
+| `version` | Game version, becomes `config.version` |
+| `width`, `height` | Game window size |
+| `iconAssetId` | Window icon — any image from the assets |
+| `fontAssetId` | Game font (a `font` asset). `null` means Ren'Py's default |
+
+Older projects without this section still open: missing values fall back to the
+defaults (1920 × 1080, version `1.0`, default icon and font).
 
 ## characters
 
@@ -67,7 +80,7 @@ On export: `default sympathy_k = 0`
 
 | Field | Meaning |
 |---|---|
-| `kind` | `background` \| `sprite` \| `cg` \| `music` \| `sound` |
+| `kind` | `background` \| `sprite` \| `cg` \| `music` \| `sound` \| `font` |
 | `name` | Author-facing name: "Park, evening" |
 | `path` | Path relative to the project folder |
 

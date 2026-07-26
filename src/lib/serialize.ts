@@ -1,4 +1,4 @@
-import { LOOM_FORMAT_VERSION, type LoomProject } from '../types/project';
+import { DEFAULT_GAME_SETTINGS, LOOM_FORMAT_VERSION, type LoomProject } from '../types/project';
 
 export class LoomFileError extends Error {
   constructor(public readonly reason: 'not-json' | 'not-loom' | 'too-new') {
@@ -39,6 +39,8 @@ export function parseProject(content: string): LoomProject {
   const project = raw as unknown as LoomProject;
   return {
     ...project,
+    // Настройки игры появились позже — старым проектам подставляем значения по умолчанию.
+    meta: { ...project.meta, game: { ...DEFAULT_GAME_SETTINGS, ...project.meta?.game } },
     characters: project.characters ?? [],
     variables: project.variables ?? [],
     assets: project.assets ?? [],

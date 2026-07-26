@@ -9,6 +9,8 @@ export interface SaveResult {
   filePath?: string;
 }
 
+export type PickFilter = 'image' | 'audio' | 'font';
+
 export interface PickedFile {
   sourcePath: string;
   baseName: string;
@@ -22,7 +24,7 @@ interface LoomBridge {
   };
   assets: {
     setProjectDir: (dir: string | null) => Promise<void>;
-    pick: (audio: boolean) => Promise<{ canceled: boolean; files?: PickedFile[] }>;
+    pick: (filter: PickFilter) => Promise<{ canceled: boolean; files?: PickedFile[] }>;
     copy: (
       sourcePath: string,
       relativePath: string,
@@ -125,8 +127,8 @@ export function assetUrl(relativePath: string): string {
   return `loom-asset://project/${relativePath.split(/[\\/]/).map(encodeURIComponent).join('/')}`;
 }
 
-export async function pickAssetFiles(audio: boolean): Promise<PickedFile[]> {
-  const result = await window.loom?.assets.pick(audio);
+export async function pickAssetFiles(filter: PickFilter): Promise<PickedFile[]> {
+  const result = await window.loom?.assets.pick(filter);
   return result && !result.canceled ? (result.files ?? []) : [];
 }
 

@@ -35,7 +35,28 @@ export interface ProjectMeta {
   updatedAt: string;
   /** С какого узла начинается история. */
   startNodeId: string | null;
+  /** Настройки самой игры, а не редактора. */
+  game: GameSettings;
 }
+
+export interface GameSettings {
+  version: string;
+  /** Размер окна игры. */
+  width: number;
+  height: number;
+  /** Иконка окна — любая картинка из ассетов. */
+  iconAssetId: string | null;
+  /** Шрифт игры: ассет вида 'font'. null — стандартный шрифт Ren'Py. */
+  fontAssetId: string | null;
+}
+
+export const DEFAULT_GAME_SETTINGS: GameSettings = {
+  version: '1.0',
+  width: 1920,
+  height: 1080,
+  iconAssetId: null,
+  fontAssetId: null,
+};
 
 // ─────────────────────────────────────────────────────────────
 // Персонажи
@@ -90,7 +111,7 @@ export interface Variable {
 // Ассеты
 // ─────────────────────────────────────────────────────────────
 
-export type AssetKind = 'background' | 'sprite' | 'cg' | 'music' | 'sound';
+export type AssetKind = 'background' | 'sprite' | 'cg' | 'music' | 'sound' | 'font';
 
 export interface Asset {
   id: string;
@@ -296,6 +317,7 @@ export function createEmptyProject(title: string, author = ''): LoomProject {
       createdAt: now,
       updatedAt: now,
       startNodeId: null,
+      game: { ...DEFAULT_GAME_SETTINGS },
     },
     characters: [],
     variables: [],
