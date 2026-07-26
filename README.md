@@ -32,7 +32,7 @@ Stats ("sympathy toward K", "friendship", any scale you invent) become Ren'Py va
 | Stage | | Status |
 |---|---|---|
 | 0 | Foundation — app shell, project format, bilingual UI | ✅ done |
-| 1 | Story map — nodes, dragging, connections, save/load | ⬜ |
+| 1 | Story map — nodes, dragging, connections, save/load | ✅ done |
 | 2 | Content — characters, stats, assets, block editor | ⬜ |
 | 3 | Thin export — a linear story runs in Ren'Py; first `.exe` build | ⬜ |
 | 4 | Logic — choices with effects, conditions, validation | ⬜ |

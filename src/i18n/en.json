@@ -3,11 +3,14 @@
   "app.tagline": "visual novel editor for Ren'Py",
   "app.untitled": "Untitled",
 
-  "topbar.new": "New project",
+  "topbar.new": "New",
   "topbar.open": "Open",
   "topbar.save": "Save",
+  "topbar.saveAs": "Save as",
   "topbar.export": "Export to Ren'Py",
+  "topbar.export.soon": "Arrives in stage 3",
   "topbar.language": "Interface language",
+  "topbar.title.hint": "Novel title",
 
   "tools.title": "Tools",
   "tools.cursor": "Cursor",
@@ -27,10 +30,22 @@
   "tools.note": "Note",
   "tools.note.hint": "A note to yourself. Never exported to the game",
   "tools.connect": "Connection",
-  "tools.connect.hint": "Link two blocks with an arrow",
+  "tools.connect.hint": "Drag from the dot on a block's edge to another block",
 
-  "canvas.empty.title": "The story map goes here",
-  "canvas.empty.hint": "Canvas, blocks and connections arrive in stage 1",
+  "canvas.empty.title": "Empty story map",
+  "canvas.empty.hint": "Pick a tool on the left and click the canvas",
+
+  "node.start": "start",
+  "node.dialogue.empty": "Line text — stage 2",
+  "node.choice.option": "Option {n}",
+  "node.choice.add": "option",
+  "node.choice.remove": "Remove option",
+  "node.condition.empty": "No condition set — stage 4",
+  "node.condition.rules": "Rules: {n}",
+  "node.condition.true": "yes",
+  "node.condition.false": "no",
+  "node.action.empty": "Action — stage 4",
+  "node.note.placeholder": "A note to yourself…",
 
   "panel.characters": "Characters",
   "panel.variables": "Stats",
@@ -40,6 +55,13 @@
   "panel.empty.assets": "No assets yet",
   "panel.comingSoon": "Arrives in stage 2",
 
-  "status.stage": "Stage 0 — foundation",
-  "status.format": "Project format v{version}"
+  "status.blocks": "Blocks: {n}",
+  "status.links": "Links: {n}",
+  "status.notSaved": "not saved",
+
+  "confirm.discard": "There are unsaved changes. Continue and lose them?",
+
+  "error.open.not-json": "Could not read the file: it is not JSON inside.",
+  "error.open.not-loom": "This is not a Loom project file.",
+  "error.open.too-new": "This file was made by a newer Loom. Please update."
 }

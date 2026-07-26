@@ -3,11 +3,14 @@
   "app.tagline": "визуальный редактор новелл для Ren'Py",
   "app.untitled": "Без названия",
 
-  "topbar.new": "Новый проект",
+  "topbar.new": "Новый",
   "topbar.open": "Открыть",
   "topbar.save": "Сохранить",
+  "topbar.saveAs": "Сохранить как",
   "topbar.export": "Экспорт в Ren'Py",
+  "topbar.export.soon": "Появится на этапе 3",
   "topbar.language": "Язык интерфейса",
+  "topbar.title.hint": "Название новеллы",
 
   "tools.title": "Инструменты",
   "tools.cursor": "Курсор",
@@ -27,10 +30,22 @@
   "tools.note": "Заметка",
   "tools.note.hint": "Пометка для себя. В игру не попадает",
   "tools.connect": "Связь",
-  "tools.connect.hint": "Соединить блоки стрелкой",
+  "tools.connect.hint": "Тяни от кружка на краю блока к другому блоку",
 
-  "canvas.empty.title": "Здесь будет карта истории",
-  "canvas.empty.hint": "Холст, блоки и связи появятся на этапе 1",
+  "canvas.empty.title": "Пустая карта истории",
+  "canvas.empty.hint": "Выбери инструмент слева и щёлкни по холсту",
+
+  "node.start": "начало",
+  "node.dialogue.empty": "Текст реплики — этап 2",
+  "node.choice.option": "Вариант {n}",
+  "node.choice.add": "вариант",
+  "node.choice.remove": "Убрать вариант",
+  "node.condition.empty": "Условие не задано — этап 4",
+  "node.condition.rules": "Правил: {n}",
+  "node.condition.true": "да",
+  "node.condition.false": "нет",
+  "node.action.empty": "Действие — этап 4",
+  "node.note.placeholder": "Заметка для себя…",
 
   "panel.characters": "Персонажи",
   "panel.variables": "Шкалы",
@@ -40,6 +55,13 @@
   "panel.empty.assets": "Ассетов пока нет",
   "panel.comingSoon": "Появится на этапе 2",
 
-  "status.stage": "Этап 0 — фундамент",
-  "status.format": "Формат проекта v{version}"
+  "status.blocks": "Блоков: {n}",
+  "status.links": "Связей: {n}",
+  "status.notSaved": "не сохранён",
+
+  "confirm.discard": "Есть несохранённые изменения. Продолжить и потерять их?",
+
+  "error.open.not-json": "Не получилось прочитать файл: внутри не JSON.",
+  "error.open.not-loom": "Это не файл проекта Loom.",
+  "error.open.too-new": "Файл создан более новой версией Loom. Обнови программу."
 }

@@ -1,24 +1,53 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Canvas } from './components/Canvas';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { StoryCanvas } from './canvas/StoryCanvas';
 import { InspectorPanel } from './components/InspectorPanel';
 import { StatusBar } from './components/StatusBar';
 import { Toolbar } from './components/Toolbar';
 import { TopBar } from './components/TopBar';
 import { useI18n } from './i18n';
+import { useProjectCommands } from './lib/useProjectCommands';
+import { useProject } from './store/project';
 import { TOOLS } from './tools';
-import { createEmptyProject } from './types/project';
 
 export function App() {
   const { t } = useI18n();
+  const { state } = useProject();
+  const { newProject, open, save } = useProjectCommands();
   const [activeTool, setActiveTool] = useState('cursor');
-  const [project] = useState(() => createEmptyProject(''));
 
-  // Горячие клавиши инструментов: V, 1–7, C
+  const resetTool = useCallback(() => setActiveTool('cursor'), []);
+
+  useEffect(() => {
+    const title = state.project.meta.title || t('app.untitled');
+    document.title = `${title}${state.dirty ? ' •' : ''} — Loom`;
+  }, [state.project.meta.title, state.dirty, t]);
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      const inField = Boolean(target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+
+      if (event.ctrlKey || event.metaKey) {
+        const key = event.key.toLowerCase();
+        if (key === 's') {
+          event.preventDefault();
+          void save(event.shiftKey);
+        } else if (key === 'o') {
+          event.preventDefault();
+          void open();
+        } else if (key === 'n') {
+          event.preventDefault();
+          newProject();
+        }
+        return;
+      }
+
+      if (event.altKey || inField) return;
+
+      if (event.key === 'Escape') {
+        setActiveTool('cursor');
+        return;
+      }
 
       const tool = TOOLS.find((item) => item.hotkey.toLowerCase() === event.key.toLowerCase());
       if (tool) {
@@ -29,7 +58,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [newProject, open, save]);
 
   const activeToolLabel = useMemo(() => {
     const tool = TOOLS.find((item) => item.id === activeTool);
@@ -38,9 +67,9 @@ export function App() {
 
   return (
     <div className="app">
-      <TopBar projectTitle={project.meta.title || t('app.untitled')} />
+      <TopBar />
       <Toolbar activeTool={activeTool} onSelect={setActiveTool} />
-      <Canvas />
+      <StoryCanvas activeTool={activeTool} onToolUsed={resetTool} />
       <InspectorPanel />
       <StatusBar activeToolLabel={activeToolLabel} />
     </div>

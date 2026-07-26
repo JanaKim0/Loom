@@ -255,12 +255,14 @@ button {
   overflow: hidden;
 }
 
-.canvas__grid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
-  background-size: 24px 24px;
-  opacity: 0.5;
+.canvas .react-flow {
+  width: 100%;
+  height: 100%;
+}
+
+.canvas--placing .react-flow__pane,
+.canvas--placing .react-flow__node {
+  cursor: crosshair;
 }
 
 .canvas__empty {
@@ -368,4 +370,321 @@ button {
 
 .statusbar__tool {
   color: var(--fg-muted);
+}
+
+/* ── Название проекта в шапке ────────────────────────────── */
+
+.topbar__title {
+  width: 200px;
+  padding: 5px 8px;
+  background: var(--bg-elevated);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 13px;
+}
+
+.topbar__title:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn__dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 6px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ── Блоки на карте ──────────────────────────────────────── */
+
+.node {
+  position: relative;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--node-color, var(--border-strong));
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+}
+
+.node--dialogue {
+  --node-color: var(--node-dialogue);
+}
+.node--choice {
+  --node-color: var(--node-choice);
+}
+.node--condition {
+  --node-color: var(--node-condition);
+}
+.node--action {
+  --node-color: var(--node-action);
+}
+.node--ending {
+  --node-color: var(--node-ending);
+}
+.node--note {
+  --node-color: var(--node-note);
+  background: color-mix(in srgb, var(--node-note) 12%, var(--bg-elevated));
+  padding: 8px;
+}
+
+.react-flow__node.selected .node {
+  border-color: var(--accent);
+  border-left-color: var(--node-color, var(--accent));
+  box-shadow: 0 0 0 1px var(--accent), 0 4px 14px rgb(0 0 0 / 0.45);
+}
+
+.node__header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--border);
+}
+
+.node__icon {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--node-color, var(--fg-muted));
+}
+
+.node__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.node__title,
+.node__title-input {
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node__title--empty {
+  color: var(--fg-dim);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.node__title-input {
+  flex: 1;
+  padding: 1px 4px;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  font-family: inherit;
+}
+
+.node__title-input:focus {
+  outline: none;
+}
+
+.node__body {
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  max-height: 44px;
+  overflow: hidden;
+}
+
+.node__body--muted {
+  color: var(--fg-dim);
+}
+
+.node__start {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  padding: 1px 6px;
+  background: var(--accent);
+  color: #10121a;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  z-index: 1;
+}
+
+/* ── Выбор ───────────────────────────────────────────────── */
+
+.choice__options {
+  padding: 5px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.choice__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.choice__input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.choice__input:focus {
+  outline: none;
+  border-color: var(--node-choice);
+}
+
+.choice__remove {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--fg-dim);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.choice__remove:hover {
+  background: var(--bg);
+  color: var(--node-ending);
+}
+
+.choice__add {
+  align-self: flex-start;
+  margin-top: 1px;
+  padding: 2px 6px;
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  border-radius: 5px;
+  color: var(--fg-dim);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.choice__add:hover {
+  color: var(--node-choice);
+  border-color: var(--node-choice);
+}
+
+/* ── Условие ─────────────────────────────────────────────── */
+
+.condition__ports {
+  display: flex;
+  justify-content: space-around;
+  padding: 0 0 5px;
+  font-size: 10px;
+}
+
+.condition__port--true {
+  color: var(--node-condition);
+}
+
+.condition__port--false {
+  color: var(--node-ending);
+}
+
+/* ── Заметка ─────────────────────────────────────────────── */
+
+.note__text {
+  width: 100%;
+  height: 78px;
+  padding: 4px;
+  background: transparent;
+  color: var(--fg);
+  border: none;
+  resize: none;
+  font: inherit;
+  font-size: 12px;
+}
+
+.note__text:focus {
+  outline: none;
+}
+
+/* ── Рамка сцены ─────────────────────────────────────────── */
+
+.scene-frame {
+  border: 1.5px dashed;
+  border-radius: 12px;
+}
+
+.scene-frame__header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── Порты и связи ───────────────────────────────────────── */
+
+.react-flow__handle {
+  width: 9px;
+  height: 9px;
+  background: var(--bg);
+  border: 1.5px solid var(--fg-dim);
+}
+
+.react-flow__handle:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.canvas--connecting .react-flow__handle {
+  width: 13px;
+  height: 13px;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 40%, var(--bg));
+}
+
+.react-flow__edge-path {
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--accent);
+}
+
+.edge--jump .react-flow__edge-path {
+  stroke-dasharray: 6 4;
+  stroke: var(--fg-dim);
+}
+
+.react-flow__controls {
+  box-shadow: none;
+}
+
+.react-flow__controls-button {
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  fill: var(--fg-muted);
+}
+
+.react-flow__controls-button:hover {
+  background: var(--border);
+}
+
+.react-flow__attribution {
+  display: none;
 }

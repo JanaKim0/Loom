@@ -1,0 +1,55 @@
+import { useCallback } from 'react';
+import { useI18n } from '../i18n';
+import { useProject } from '../store/project';
+import { openProjectFile, saveProjectFile, suggestFileName } from './fileAccess';
+import { LoomFileError, parseProject, serializeProject } from './serialize';
+
+/** Команды «Новый», «Открыть», «Сохранить», «Сохранить как». */
+export function useProjectCommands() {
+  const { state, dispatch } = useProject();
+  const { t } = useI18n();
+
+  const confirmDiscard = useCallback(
+    () => !state.dirty || window.confirm(t('confirm.discard')),
+    [state.dirty, t],
+  );
+
+  const newProject = useCallback(() => {
+    if (!confirmDiscard()) return;
+    dispatch({ type: 'reset' });
+  }, [confirmDiscard, dispatch]);
+
+  const open = useCallback(async () => {
+    if (!confirmDiscard()) return;
+
+    const result = await openProjectFile();
+    if (result.canceled || result.content === undefined) return;
+
+    try {
+      dispatch({
+        type: 'load',
+        project: parseProject(result.content),
+        filePath: result.filePath ?? null,
+      });
+    } catch (error) {
+      const reason = error instanceof LoomFileError ? error.reason : 'not-loom';
+      window.alert(t(`error.open.${reason}`));
+    }
+  }, [confirmDiscard, dispatch, t]);
+
+  const save = useCallback(
+    async (asNew = false) => {
+      const result = await saveProjectFile(
+        asNew ? null : state.filePath,
+        serializeProject(state.project),
+        suggestFileName(state.project.meta.title, t('app.untitled')),
+      );
+      if (!result.canceled && result.filePath) {
+        dispatch({ type: 'saved', filePath: result.filePath });
+      }
+    },
+    [dispatch, state.filePath, state.project, t],
+  );
+
+  return { newProject, open, save };
+}

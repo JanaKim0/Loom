@@ -1,51 +1,71 @@
+import { useEffect, useState } from 'react';
 import { LANGUAGES, LANGUAGE_LABELS, useI18n, type Language } from '../i18n';
+import { useProjectCommands } from '../lib/useProjectCommands';
+import { useProject } from '../store/project';
 
-export function TopBar({ projectTitle }: { projectTitle: string }) {
+export function TopBar() {
   const { t, language, setLanguage } = useI18n();
+  const { state, dispatch } = useProject();
+  const { newProject, open, save } = useProjectCommands();
+  const [draftTitle, setDraftTitle] = useState(state.project.meta.title);
 
-  // Действия появятся на этапе 1 — пока кнопки видны, но выключены,
-  // чтобы форма интерфейса была понятна с самого начала.
-  const actions = [
-    { key: 'topbar.new', label: t('topbar.new') },
-    { key: 'topbar.open', label: t('topbar.open') },
-    { key: 'topbar.save', label: t('topbar.save') },
-  ];
+  // Название могло смениться извне — например, когда открыли другой файл.
+  useEffect(() => setDraftTitle(state.project.meta.title), [state.project.meta.title]);
+
+  function commitTitle() {
+    const next = draftTitle.trim();
+    if (next !== state.project.meta.title) dispatch({ type: 'setTitle', title: next });
+  }
 
   return (
     <header className="topbar">
       <div className="topbar__brand">
         <span className="topbar__logo">Loom</span>
-        <span className="topbar__tagline">{t('app.tagline')}</span>
       </div>
 
       <div className="topbar__actions">
-        {actions.map((action) => (
-          <button key={action.key} type="button" className="btn" disabled>
-            {action.label}
-          </button>
-        ))}
-        <button type="button" className="btn btn--accent" disabled>
+        <button type="button" className="btn" onClick={newProject}>
+          {t('topbar.new')}
+        </button>
+        <button type="button" className="btn" onClick={open}>
+          {t('topbar.open')}
+        </button>
+        <button type="button" className="btn" onClick={() => save()}>
+          {t('topbar.save')}
+          {state.dirty && <span className="btn__dot" />}
+        </button>
+        <button type="button" className="btn" onClick={() => save(true)}>
+          {t('topbar.saveAs')}
+        </button>
+        <button type="button" className="btn btn--accent" disabled title={t('topbar.export.soon')}>
           {t('topbar.export')}
         </button>
       </div>
 
       <div className="topbar__right">
-        <span className="topbar__project" title={projectTitle}>
-          {projectTitle}
-        </span>
-        <label className="lang" title={t('topbar.language')}>
-          <select
-            className="lang__select"
-            value={language}
-            onChange={(event) => setLanguage(event.target.value as Language)}
-          >
-            {LANGUAGES.map((code) => (
-              <option key={code} value={code}>
-                {LANGUAGE_LABELS[code]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <input
+          className="topbar__title"
+          value={draftTitle}
+          placeholder={t('app.untitled')}
+          title={t('topbar.title.hint')}
+          onChange={(event) => setDraftTitle(event.target.value)}
+          onBlur={commitTitle}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') event.currentTarget.blur();
+          }}
+        />
+        <select
+          className="lang__select"
+          value={language}
+          title={t('topbar.language')}
+          onChange={(event) => setLanguage(event.target.value as Language)}
+        >
+          {LANGUAGES.map((code) => (
+            <option key={code} value={code}>
+              {LANGUAGE_LABELS[code]}
+            </option>
+          ))}
+        </select>
       </div>
     </header>
   );
