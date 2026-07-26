@@ -221,6 +221,8 @@ function CanvasInner({ activeTool, onToolUsed }: StoryCanvasProps) {
         onNodeClick={(event) => createAtPointer(event)}
         deleteKeyCode={['Delete', 'Backspace']}
         colorMode={theme}
+        // Связь притягивается к ближайшей точке — не нужно попадать в неё точно.
+        connectionRadius={55}
         minZoom={0.15}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}

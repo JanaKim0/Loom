@@ -111,7 +111,7 @@
   "tools.note": "Note",
   "tools.note.hint": "A note to yourself. Never exported to the game",
   "tools.connect": "Connection",
-  "tools.connect.hint": "Drag from the dot on a block's edge to another block",
+  "tools.connect.hint": "Click one dot, then the dot on another block. Or just drag",
 
   "canvas.empty.title": "Empty story map",
   "canvas.empty.hint": "Pick a tool on the left and click the canvas",
