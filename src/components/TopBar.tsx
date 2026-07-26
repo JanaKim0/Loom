@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import logo from '../assets/loom-icon.png';
 import { LANGUAGES, LANGUAGE_LABELS, useI18n, type Language } from '../i18n';
 import { useProjectCommands } from '../lib/useProjectCommands';
 import { useProject } from '../store/project';
 
-export function TopBar() {
+export function TopBar({ onExport, exporting }: { onExport: () => void; exporting: boolean }) {
   const { t, language, setLanguage } = useI18n();
   const { state, dispatch } = useProject();
   const { newProject, open, save } = useProjectCommands();
@@ -20,6 +21,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="topbar__brand">
+        <img className="topbar__mark" src={logo} alt="" />
         <span className="topbar__logo">Loom</span>
       </div>
 
@@ -37,8 +39,13 @@ export function TopBar() {
         <button type="button" className="btn" onClick={() => save(true)}>
           {t('topbar.saveAs')}
         </button>
-        <button type="button" className="btn btn--accent" disabled title={t('topbar.export.soon')}>
-          {t('topbar.export')}
+        <button
+          type="button"
+          className="btn btn--accent"
+          onClick={onExport}
+          disabled={exporting}
+        >
+          {exporting ? t('topbar.exporting') : t('topbar.export')}
         </button>
       </div>
 

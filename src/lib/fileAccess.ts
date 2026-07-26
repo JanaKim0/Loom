@@ -28,6 +28,25 @@ interface LoomBridge {
       relativePath: string,
     ) => Promise<{ ok: boolean; reason?: string }>;
   };
+  exporter: {
+    pickFolder: () => Promise<{ canceled: boolean; dir?: string }>;
+    run: (payload: ExportPayload) => Promise<ExportResult>;
+    reveal: (dir: string) => Promise<void>;
+  };
+}
+
+export interface ExportPayload {
+  targetDir: string;
+  projectDir: string;
+  files: { path: string; content: string; skipIfExists?: boolean }[];
+  copies: { from: string; to: string }[];
+}
+
+export interface ExportResult {
+  ok: boolean;
+  written: string[];
+  skipped: string[];
+  missing: string[];
 }
 
 declare global {

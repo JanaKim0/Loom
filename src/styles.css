@@ -86,6 +86,13 @@ button {
   min-width: 0;
 }
 
+.topbar__mark {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  align-self: center;
+}
+
 .topbar__logo {
   font-size: 18px;
   font-weight: 600;
@@ -736,6 +743,77 @@ button {
   vertical-align: middle;
   border-radius: 50%;
   background: var(--accent);
+}
+
+/* ── Окно отчёта об экспорте ─────────────────────────────── */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.modal {
+  width: min(520px, 90vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
+}
+
+.modal__title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.modal__path {
+  padding: 7px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: 'Consolas', 'Cascadia Mono', monospace;
+  font-size: 12px;
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.modal__row {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.code-line {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 9px;
+  background: var(--bg);
+  border-radius: 5px;
+  font-family: 'Consolas', 'Cascadia Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.warn-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 /* ── Блоки на карте ──────────────────────────────────────── */

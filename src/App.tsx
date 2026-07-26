@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StoryCanvas } from './canvas/StoryCanvas';
+import { ExportReportDialog } from './components/ExportReportDialog';
 import { InspectorPanel } from './components/InspectorPanel';
 import { StatusBar } from './components/StatusBar';
 import { Toolbar } from './components/Toolbar';
 import { TopBar } from './components/TopBar';
 import { useI18n } from './i18n';
+import { useExportCommands } from './lib/useExportCommands';
 import { useProjectCommands } from './lib/useProjectCommands';
 import { useProject } from './store/project';
 import { TOOLS } from './tools';
@@ -13,6 +15,7 @@ export function App() {
   const { t } = useI18n();
   const { state } = useProject();
   const { newProject, open, save } = useProjectCommands();
+  const { exportProject, report, closeReport, busy } = useExportCommands();
   const [activeTool, setActiveTool] = useState('cursor');
 
   const resetTool = useCallback(() => setActiveTool('cursor'), []);
@@ -67,11 +70,12 @@ export function App() {
 
   return (
     <div className="app">
-      <TopBar />
+      <TopBar onExport={() => void exportProject()} exporting={busy} />
       <Toolbar activeTool={activeTool} onSelect={setActiveTool} />
       <StoryCanvas activeTool={activeTool} onToolUsed={resetTool} />
       <InspectorPanel />
       <StatusBar activeToolLabel={activeToolLabel} />
+      {report && <ExportReportDialog report={report} onClose={closeReport} />}
     </div>
   );
 }

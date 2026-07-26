@@ -34,12 +34,34 @@ Stats ("sympathy toward K", "friendship", any scale you invent) become Ren'Py va
 | 0 | Foundation — app shell, project format, bilingual UI | ✅ done |
 | 1 | Story map — nodes, dragging, connections, save/load | ✅ done |
 | 2 | Content — characters, stats, assets, block editor | ✅ done |
-| 3 | Thin export — a linear story runs in Ren'Py; first `.exe` build | ⬜ |
+| 3 | Thin export — a linear story runs in Ren'Py; first `.exe` build | ✅ done |
 | 4 | Logic — choices with effects, conditions, validation | ⬜ |
 | 5 | Comfort — themes, zoom, undo, autosave, search, minimap | ⬜ |
 | 6 | Preview — play your story inside Loom | ⬜ |
 | 7 | Full export — branching, stats, assets, problem report | ⬜ |
 | 8 | Polish — templates, statistics, installer | ⬜ |
+
+## What export produces
+
+Loom writes into its own folder inside the Ren'Py project and never touches anything else:
+
+```
+game/
+├ script.rpy          ← only if it does not exist yet
+└ loom/
+  ├ characters.rpy    define nora = Character("Nora", color="#f2a5c4")
+  ├ variables.rpy     default sympathy_k = 0
+  ├ images.rpy        image bg_park = "loom/backgrounds/park.png"
+  ├ story.rpy         the story itself: label, scene, show, menu, jump
+  ├ backgrounds/ sprites/ cg/ music/ sounds/
+```
+
+Everything under `loom/` is rewritten on every export, so editing it by hand is pointless.
+`script.rpy` is only created in an empty folder; if one already exists, Loom leaves it alone
+and tells you which single line to add.
+
+Sprites stay on screen until you change them: a block with nobody selected repeats
+whatever the previous block showed.
 
 ## Development
 
@@ -54,6 +76,15 @@ npm run dev
 
 - `npm run build` — build the renderer
 - `npm run typecheck` — TypeScript check
+- `npm run pack` — build the `.exe` without an installer
+- `npm run dist` — build the installer
+
+If the build fails with `EPERM ... rename release\win-unpacked.tmp`, antivirus is holding
+the folder. Build outside the project directory instead:
+
+```bash
+npx electron-builder --win --dir --config.directories.output=%LOCALAPPDATA%\Temp\loom-release
+```
 
 ## Project file
 

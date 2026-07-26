@@ -28,4 +28,12 @@ contextBridge.exposeInMainWorld('loom', {
     copy: (sourcePath, relativePath) =>
       ipcRenderer.invoke('assets:copy', { sourcePath, relativePath }),
   },
+  exporter: {
+    /** Диалог выбора папки проекта Ren'Py. → { canceled, dir? } */
+    pickFolder: () => ipcRenderer.invoke('export:pickFolder'),
+    /** Пишет файлы и копирует ассеты. → { ok, written, skipped, missing } */
+    run: (payload) => ipcRenderer.invoke('export:run', payload),
+    /** Открыть папку в проводнике. */
+    reveal: (dir) => ipcRenderer.invoke('export:reveal', dir),
+  },
 });

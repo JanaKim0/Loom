@@ -128,6 +128,54 @@ ipcMain.handle('assets:copy', async (_event, { sourcePath, relativePath }) => {
   return { ok: true };
 });
 
+ipcMain.handle('export:pickFolder', async () => {
+  const result = await dialog.showOpenDialog(mainWindow ?? undefined, {
+    properties: ['openDirectory', 'createDirectory'],
+  });
+  const dir = result.filePaths[0];
+  return result.canceled || !dir ? { canceled: true } : { canceled: false, dir };
+});
+
+/** Раскладывает готовый план экспорта по диску. */
+ipcMain.handle('export:run', async (_event, { targetDir, projectDir: sourceDir, files, copies }) => {
+  const written = [];
+  const skipped = [];
+  const missing = [];
+
+  for (const file of files) {
+    const target = path.join(targetDir, file.path);
+    if (file.skipIfExists) {
+      try {
+        await fs.access(target);
+        skipped.push(file.path);
+        continue;
+      } catch {
+        // файла нет — значит можно писать
+      }
+    }
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, file.content, 'utf8');
+    written.push(file.path);
+  }
+
+  for (const copy of copies) {
+    const source = path.join(sourceDir, copy.from);
+    const target = path.join(targetDir, copy.to);
+    try {
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      await fs.copyFile(source, target);
+    } catch {
+      missing.push(copy.from);
+    }
+  }
+
+  return { ok: true, written, skipped, missing };
+});
+
+ipcMain.handle('export:reveal', async (_event, dir) => {
+  shell.openPath(dir);
+});
+
 app.whenReady().then(() => {
   // Картинки и звуки проекта: loom-asset://project/<путь внутри папки проекта>
   protocol.handle('loom-asset', async (request) => {
