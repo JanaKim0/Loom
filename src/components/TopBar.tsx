@@ -5,7 +5,17 @@ import { useProjectCommands } from '../lib/useProjectCommands';
 import { useProject } from '../store/project';
 import { useTheme } from '../theme';
 
-export function TopBar({ onExport, exporting }: { onExport: () => void; exporting: boolean }) {
+export function TopBar({
+  onExport,
+  exporting,
+  onPreview,
+  canPreview,
+}: {
+  onExport: () => void;
+  exporting: boolean;
+  onPreview: () => void;
+  canPreview: boolean;
+}) {
   const { t, language, setLanguage } = useI18n();
   const { state, dispatch } = useProject();
   const { newProject, open, save } = useProjectCommands();
@@ -59,6 +69,15 @@ export function TopBar({ onExport, exporting }: { onExport: () => void; exportin
         </button>
         <button type="button" className="btn" onClick={() => save(true)}>
           {t('topbar.saveAs')}
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={onPreview}
+          disabled={!canPreview}
+          title={`${t('topbar.preview')} (F5)`}
+        >
+          ▶ {t('topbar.preview')}
         </button>
         <button
           type="button"

@@ -37,7 +37,7 @@ Stats ("sympathy toward K", "friendship", any scale you invent) become Ren'Py va
 | 3 | Thin export — a linear story runs in Ren'Py; first `.exe` build | ✅ done |
 | 4 | Logic — choices with effects, conditions, validation | ✅ done |
 | 5 | Comfort — themes, zoom, undo, autosave, search, minimap | ✅ done |
-| 6 | Preview — play your story inside Loom | ⬜ |
+| 6 | Preview — play your story inside Loom | ✅ done |
 | 7 | Full export — branching, stats, assets, problem report | ⬜ |
 | 8 | Polish — templates, statistics, installer | ⬜ |
 

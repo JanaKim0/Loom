@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StoryCanvas } from './canvas/StoryCanvas';
 import { ExportReportDialog } from './components/ExportReportDialog';
 import { InspectorPanel } from './components/InspectorPanel';
+import { PreviewPlayer } from './components/PreviewPlayer';
 import { ProblemsDialog } from './components/ProblemsDialog';
 import { SearchDialog } from './components/SearchDialog';
 import { StatusBar } from './components/StatusBar';
@@ -25,6 +26,11 @@ export function App() {
   const [activeTool, setActiveTool] = useState('cursor');
   const [problemsOpen, setProblemsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  const hasStory = state.project.nodes.some(
+    (node) => node.kind !== 'note' && node.kind !== 'scene',
+  );
 
   const issues = useMemo(() => validateProject(state.project), [state.project]);
 
@@ -71,6 +77,12 @@ export function App() {
         return;
       }
 
+      if (event.key === 'F5' && hasStory) {
+        event.preventDefault();
+        setPreviewOpen(true);
+        return;
+      }
+
       const tool = TOOLS.find((item) => item.hotkey.toLowerCase() === event.key.toLowerCase());
       if (tool) {
         event.preventDefault();
@@ -80,7 +92,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dispatch, newProject, open, save]);
+  }, [dispatch, hasStory, newProject, open, save]);
 
   // Автосохранение: только для проекта, у которого уже есть файл —
   // спрашивать «куда сохранить» посреди работы было бы издевательством.
@@ -97,7 +109,12 @@ export function App() {
 
   return (
     <div className="app">
-      <TopBar onExport={() => void exportProject()} exporting={busy} />
+      <TopBar
+        onExport={() => void exportProject()}
+        exporting={busy}
+        onPreview={() => setPreviewOpen(true)}
+        canPreview={hasStory}
+      />
       <Toolbar activeTool={activeTool} onSelect={setActiveTool} />
       <StoryCanvas activeTool={activeTool} onToolUsed={resetTool} />
       <InspectorPanel />
@@ -106,6 +123,7 @@ export function App() {
         issues={issues}
         onOpenProblems={() => setProblemsOpen(true)}
       />
+      {previewOpen && <PreviewPlayer onClose={() => setPreviewOpen(false)} />}
       {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
       {problemsOpen && <ProblemsDialog issues={issues} onClose={() => setProblemsOpen(false)} />}
       {report && <ExportReportDialog report={report} onClose={closeReport} />}
