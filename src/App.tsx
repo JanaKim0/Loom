@@ -3,6 +3,7 @@ import { StoryCanvas } from './canvas/StoryCanvas';
 import { ExportReportDialog } from './components/ExportReportDialog';
 import { InspectorPanel } from './components/InspectorPanel';
 import { ProblemsDialog } from './components/ProblemsDialog';
+import { SearchDialog } from './components/SearchDialog';
 import { StatusBar } from './components/StatusBar';
 import { Toolbar } from './components/Toolbar';
 import { TopBar } from './components/TopBar';
@@ -13,13 +14,17 @@ import { validateProject } from './lib/validate';
 import { useProject } from './store/project';
 import { TOOLS } from './tools';
 
+/** Пауза без правок, после которой проект сам уходит на диск. */
+const AUTOSAVE_DELAY_MS = 4000;
+
 export function App() {
   const { t } = useI18n();
-  const { state } = useProject();
+  const { state, dispatch } = useProject();
   const { newProject, open, save } = useProjectCommands();
   const { exportProject, report, closeReport, busy } = useExportCommands();
   const [activeTool, setActiveTool] = useState('cursor');
   const [problemsOpen, setProblemsOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const issues = useMemo(() => validateProject(state.project), [state.project]);
 
@@ -46,6 +51,15 @@ export function App() {
         } else if (key === 'n') {
           event.preventDefault();
           newProject();
+        } else if (key === 'f') {
+          event.preventDefault();
+          setSearchOpen(true);
+        } else if (key === 'z') {
+          event.preventDefault();
+          dispatch({ type: event.shiftKey ? 'redo' : 'undo' });
+        } else if (key === 'y') {
+          event.preventDefault();
+          dispatch({ type: 'redo' });
         }
         return;
       }
@@ -66,7 +80,15 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [newProject, open, save]);
+  }, [dispatch, newProject, open, save]);
+
+  // Автосохранение: только для проекта, у которого уже есть файл —
+  // спрашивать «куда сохранить» посреди работы было бы издевательством.
+  useEffect(() => {
+    if (!state.dirty || !state.filePath) return;
+    const timer = setTimeout(() => void save(), AUTOSAVE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [state.dirty, state.filePath, state.project, save]);
 
   const activeToolLabel = useMemo(() => {
     const tool = TOOLS.find((item) => item.id === activeTool);
@@ -84,6 +106,7 @@ export function App() {
         issues={issues}
         onOpenProblems={() => setProblemsOpen(true)}
       />
+      {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
       {problemsOpen && <ProblemsDialog issues={issues} onClose={() => setProblemsOpen(false)} />}
       {report && <ExportReportDialog report={report} onClose={closeReport} />}
     </div>

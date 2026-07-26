@@ -3,6 +3,7 @@ import {
   Background,
   BackgroundVariant,
   Controls,
+  MiniMap,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
@@ -15,9 +16,21 @@ import '@xyflow/react/dist/style.css';
 import { useI18n } from '../i18n';
 import { createNode, nodeSize } from '../lib/nodeFactory';
 import { useProject } from '../store/project';
+import { useTheme } from '../theme';
 import { TOOLS } from '../tools';
 import type { NodeKind, StoryNode } from '../types/project';
 import { nodeTypes, type StoryFlowNode } from './nodes';
+
+/** Цвета блоков на миникарте — те же, что и на карте. */
+const NODE_COLOR: Record<NodeKind, string> = {
+  scene: 'var(--node-scene)',
+  dialogue: 'var(--node-dialogue)',
+  choice: 'var(--node-choice)',
+  condition: 'var(--node-condition)',
+  action: 'var(--node-action)',
+  ending: 'var(--node-ending)',
+  note: 'var(--node-note)',
+};
 
 interface StoryCanvasProps {
   activeTool: string;
@@ -50,6 +63,7 @@ function CanvasInner({ activeTool, onToolUsed }: StoryCanvasProps) {
   const { state, dispatch } = useProject();
   const { project } = state;
   const { screenToFlowPosition } = useReactFlow();
+  const { theme } = useTheme();
   const selected = useMemo(() => new Set(state.selection), [state.selection]);
 
   const activeKind = useMemo<NodeKind | null>(
@@ -206,7 +220,7 @@ function CanvasInner({ activeTool, onToolUsed }: StoryCanvasProps) {
         onPaneClick={createAtPointer}
         onNodeClick={(event) => createAtPointer(event)}
         deleteKeyCode={['Delete', 'Backspace']}
-        colorMode="dark"
+        colorMode={theme}
         minZoom={0.15}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}
@@ -214,6 +228,13 @@ function CanvasInner({ activeTool, onToolUsed }: StoryCanvasProps) {
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="var(--border)" />
         <Controls showInteractive={false} />
+        <MiniMap
+          pannable
+          zoomable
+          className="minimap"
+          maskColor="var(--minimap-mask)"
+          nodeColor={(node) => NODE_COLOR[node.type as NodeKind] ?? 'var(--fg-dim)'}
+        />
       </ReactFlow>
 
       {isEmpty && (

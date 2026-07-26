@@ -83,6 +83,14 @@
   "inspector.askPrompt": "Вопрос игроку",
   "inspector.askPrompt.placeholder": "Как тебя зовут?",
   "topbar.language": "Язык интерфейса",
+  "topbar.undo": "Отменить",
+  "topbar.redo": "Вернуть",
+  "topbar.lightTheme": "Светлая тема",
+  "topbar.darkTheme": "Тёмная тема",
+
+  "search.placeholder": "Найти в текстах и подписях…",
+  "search.hint": "Введи хотя бы две буквы",
+  "search.found": "Нашлось блоков: {n}",
   "topbar.title.hint": "Название новеллы",
 
   "tools.title": "Инструменты",

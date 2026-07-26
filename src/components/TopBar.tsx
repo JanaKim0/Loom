@@ -3,11 +3,13 @@ import logo from '../assets/loom-icon.png';
 import { LANGUAGES, LANGUAGE_LABELS, useI18n, type Language } from '../i18n';
 import { useProjectCommands } from '../lib/useProjectCommands';
 import { useProject } from '../store/project';
+import { useTheme } from '../theme';
 
 export function TopBar({ onExport, exporting }: { onExport: () => void; exporting: boolean }) {
   const { t, language, setLanguage } = useI18n();
   const { state, dispatch } = useProject();
   const { newProject, open, save } = useProjectCommands();
+  const { theme, toggleTheme } = useTheme();
   const [draftTitle, setDraftTitle] = useState(state.project.meta.title);
 
   // Название могло смениться извне — например, когда открыли другой файл.
@@ -26,6 +28,25 @@ export function TopBar({ onExport, exporting }: { onExport: () => void; exportin
       </div>
 
       <div className="topbar__actions">
+        <button
+          type="button"
+          className="btn btn--icon"
+          title={`${t('topbar.undo')} (Ctrl+Z)`}
+          disabled={state.past.length === 0}
+          onClick={() => dispatch({ type: 'undo' })}
+        >
+          ↶
+        </button>
+        <button
+          type="button"
+          className="btn btn--icon"
+          title={`${t('topbar.redo')} (Ctrl+Y)`}
+          disabled={state.future.length === 0}
+          onClick={() => dispatch({ type: 'redo' })}
+        >
+          ↷
+        </button>
+
         <button type="button" className="btn" onClick={newProject}>
           {t('topbar.new')}
         </button>
@@ -61,6 +82,15 @@ export function TopBar({ onExport, exporting }: { onExport: () => void; exportin
             if (event.key === 'Enter') event.currentTarget.blur();
           }}
         />
+        <button
+          type="button"
+          className="btn btn--icon"
+          title={t(theme === 'dark' ? 'topbar.lightTheme' : 'topbar.darkTheme')}
+          onClick={toggleTheme}
+        >
+          {theme === 'dark' ? '☀' : '☾'}
+        </button>
+
         <select
           className="lang__select"
           value={language}

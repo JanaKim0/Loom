@@ -83,6 +83,14 @@
   "inspector.askPrompt": "Question for the player",
   "inspector.askPrompt.placeholder": "What is your name?",
   "topbar.language": "Interface language",
+  "topbar.undo": "Undo",
+  "topbar.redo": "Redo",
+  "topbar.lightTheme": "Light theme",
+  "topbar.darkTheme": "Dark theme",
+
+  "search.placeholder": "Search texts and captions…",
+  "search.hint": "Type at least two letters",
+  "search.found": "Blocks found: {n}",
   "topbar.title.hint": "Novel title",
 
   "tools.title": "Tools",

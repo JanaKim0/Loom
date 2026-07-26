@@ -28,6 +28,55 @@
   color-scheme: dark;
 }
 
+/* Светлая тема: те же переменные, другие значения — вся разметка остаётся прежней. */
+:root[data-theme='light'] {
+  --bg: #f4f5f8;
+  --bg-panel: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-canvas: #eceef3;
+
+  --border: #d9dde5;
+  --border-strong: #b9c0cd;
+
+  --fg: #1c2029;
+  --fg-muted: #5d6673;
+  --fg-dim: #8a94a3;
+
+  --accent: #4a5bd6;
+
+  --node-scene: #6d5cd6;
+  --node-dialogue: #2d7ff0;
+  --node-choice: #c8890c;
+  --node-condition: #2f9e5f;
+  --node-action: #6b7686;
+  --node-ending: #d4482f;
+  --node-note: #b8860b;
+
+  color-scheme: light;
+}
+
+:root[data-theme='light'] .node {
+  box-shadow: 0 1px 3px rgb(20 30 60 / 0.12);
+}
+
+:root[data-theme='light'] .btn--accent:not(:disabled),
+:root[data-theme='light'] .node__start,
+:root[data-theme='light'] .tag {
+  color: #ffffff;
+}
+
+:root[data-theme='light'] .card__head:hover {
+  background: #f0f2f6;
+}
+
+:root[data-theme='light'] .modal {
+  box-shadow: 0 20px 60px rgb(20 30 60 / 0.25);
+}
+
+:root[data-theme='light'] .modal-backdrop {
+  background: rgb(30 40 60 / 0.35);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -153,6 +202,13 @@ button {
   border-color: var(--accent);
   color: #10121a;
   font-weight: 500;
+}
+
+.btn--icon {
+  min-width: 30px;
+  padding: 5px 8px;
+  font-size: 14px;
+  line-height: 1;
 }
 
 .lang__select {
@@ -1292,4 +1348,62 @@ button {
 
 .react-flow__attribution {
   display: none;
+}
+
+/* ── Миникарта ───────────────────────────────────────────── */
+
+:root {
+  --minimap-mask: rgb(10 12 18 / 0.72);
+}
+
+:root[data-theme='light'] {
+  --minimap-mask: rgb(210 215 225 / 0.7);
+}
+
+.minimap {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* ── Поиск ───────────────────────────────────────────────── */
+
+.modal--search {
+  width: min(560px, 92vw);
+}
+
+.search-hit {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-hit:hover {
+  border-color: var(--accent);
+}
+
+.search-hit__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.search-hit__title {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.search-hit__snippet {
+  font-size: 11px;
+  color: var(--fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

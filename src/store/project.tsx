@@ -24,7 +24,18 @@ export interface ProjectState {
   dirty: boolean;
   /** Выделенные блоки. Не часть проекта — в файл не сохраняется. */
   selection: string[];
+  /** История для отмены: снимки проекта до каждой правки. */
+  past: LoomProject[];
+  future: LoomProject[];
+  /** Последняя правка — чтобы слить подряд идущие изменения в одну отмену. */
+  lastEdit: { type: string; at: number } | null;
 }
+
+/** Сколько шагов отмены помним. */
+const HISTORY_LIMIT = 60;
+
+/** Правки одного вида подряд склеиваются в один шаг отмены, если идут быстро. */
+const COALESCE_MS = 700;
 
 export type ProjectAction =
   | { type: 'load'; project: LoomProject; filePath: string | null }
@@ -48,19 +59,81 @@ export type ProjectAction =
   | { type: 'updateVariable'; variable: Variable }
   | { type: 'removeVariable'; id: string }
   | { type: 'addAssets'; assets: Asset[] }
-  | { type: 'removeAsset'; id: string };
+  | { type: 'removeAsset'; id: string }
+  | { type: 'undo' }
+  | { type: 'redo' };
 
 function initialState(): ProjectState {
-  return { project: createEmptyProject(''), filePath: null, dirty: false, selection: [] };
+  return {
+    project: createEmptyProject(''),
+    filePath: null,
+    dirty: false,
+    selection: [],
+    past: [],
+    future: [],
+    lastEdit: null,
+  };
 }
 
+/** Действия, которые не попадают в историю отмены. */
+const NOT_UNDOABLE = new Set(['load', 'reset', 'saved', 'setSelection', 'undo', 'redo']);
+
 function reducer(state: ProjectState, action: ProjectAction): ProjectState {
+  const next = applyAction(state, action);
+
+  if (next === state || NOT_UNDOABLE.has(action.type)) return next;
+  if (next.project === state.project) return next;
+
+  const now = Date.now();
+  // Набор текста или перетаскивание блока — это один шаг отмены, а не сотня.
+  const coalesce =
+    state.lastEdit?.type === action.type && now - state.lastEdit.at < COALESCE_MS;
+
+  return {
+    ...next,
+    past: coalesce ? state.past : [...state.past, state.project].slice(-HISTORY_LIMIT),
+    future: [],
+    lastEdit: { type: action.type, at: now },
+  };
+}
+
+function applyAction(state: ProjectState, action: ProjectAction): ProjectState {
   switch (action.type) {
     case 'load':
-      return { project: action.project, filePath: action.filePath, dirty: false, selection: [] };
+      return {
+        ...initialState(),
+        project: action.project,
+        filePath: action.filePath,
+      };
 
     case 'reset':
       return initialState();
+
+    case 'undo': {
+      const previous = state.past.at(-1);
+      if (!previous) return state;
+      return {
+        ...state,
+        project: previous,
+        past: state.past.slice(0, -1),
+        future: [state.project, ...state.future],
+        dirty: true,
+        lastEdit: null,
+      };
+    }
+
+    case 'redo': {
+      const next = state.future[0];
+      if (!next) return state;
+      return {
+        ...state,
+        project: next,
+        past: [...state.past, state.project],
+        future: state.future.slice(1),
+        dirty: true,
+        lastEdit: null,
+      };
+    }
 
     case 'saved':
       return { ...state, filePath: action.filePath, dirty: false };
