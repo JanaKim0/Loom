@@ -19,25 +19,31 @@ export type StoryFlowNode = Node<{ node: StoryNode; isStart: boolean }>;
 
 function Card({
   kind,
-  isStart,
   children,
   width,
 }: {
   kind: string;
-  isStart: boolean;
   children: React.ReactNode;
   width: number;
 }) {
-  const { t } = useI18n();
   return (
     <div className={`node node--${kind}`} style={{ width }}>
-      {isStart && <span className="node__start">{t('node.start')}</span>}
       {children}
     </div>
   );
 }
 
-function Header({ kind, id, title }: { kind: string; id: string; title: string }) {
+function Header({
+  kind,
+  id,
+  title,
+  isStart,
+}: {
+  kind: string;
+  id: string;
+  title: string;
+  isStart?: boolean;
+}) {
   const { t } = useI18n();
   return (
     <div className="node__header">
@@ -45,6 +51,11 @@ function Header({ kind, id, title }: { kind: string; id: string; title: string }
         <ToolIcon id={kind} />
       </span>
       <NodeTitle id={id} title={title} placeholder={t(`tools.${kind}`)} />
+      {isStart && (
+        <span className="node__start" title={t('node.start.hint')}>
+          {t('node.start')}
+        </span>
+      )}
     </div>
   );
 }
@@ -99,9 +110,9 @@ export function DialogueNodeView({ data }: NodeProps<StoryFlowNode>) {
   const { t } = useI18n();
 
   return (
-    <Card kind="dialogue" isStart={data.isStart} width={NODE_SIZE.dialogue.width}>
+    <Card kind="dialogue" width={NODE_SIZE.dialogue.width}>
       {targetHandle}
-      <Header kind="dialogue" id={node.id} title={node.title} />
+      <Header kind="dialogue" id={node.id} title={node.title} isStart={data.isStart} />
       <div className="node__body node__body--muted">
         {node.data.text || t('node.dialogue.empty')}
       </div>
@@ -123,9 +134,9 @@ export function ChoiceNodeView({ data }: NodeProps<StoryFlowNode>) {
   }
 
   return (
-    <Card kind="choice" isStart={data.isStart} width={NODE_SIZE.choice.width}>
+    <Card kind="choice" width={NODE_SIZE.choice.width}>
       {targetHandle}
-      <Header kind="choice" id={node.id} title={node.title} />
+      <Header kind="choice" id={node.id} title={node.title} isStart={data.isStart} />
 
       <div className="choice__options" style={{ minHeight: choiceHeight(options.length) - 56 }}>
         {options.map((option, index) => (
@@ -177,9 +188,9 @@ export function ConditionNodeView({ data }: NodeProps<StoryFlowNode>) {
   const isEmpty = node.data.condition.rules.length === 0;
 
   return (
-    <Card kind="condition" isStart={data.isStart} width={NODE_SIZE.condition.width}>
+    <Card kind="condition" width={NODE_SIZE.condition.width}>
       {targetHandle}
-      <Header kind="condition" id={node.id} title={node.title} />
+      <Header kind="condition" id={node.id} title={node.title} isStart={data.isStart} />
       <div className="node__body node__body--muted">
         {isEmpty ? t('node.condition.empty') : t('node.condition.rules', { n: node.data.condition.rules.length })}
       </div>
@@ -200,9 +211,9 @@ export function ActionNodeView({ data }: NodeProps<StoryFlowNode>) {
   const { t } = useI18n();
 
   return (
-    <Card kind="action" isStart={data.isStart} width={NODE_SIZE.action.width}>
+    <Card kind="action" width={NODE_SIZE.action.width}>
       {targetHandle}
-      <Header kind="action" id={node.id} title={node.title} />
+      <Header kind="action" id={node.id} title={node.title} isStart={data.isStart} />
       <div className="node__body node__body--muted">{t('node.action.empty')}</div>
       <Handle type="source" position={Position.Bottom} id="out" />
     </Card>
@@ -214,9 +225,9 @@ export function ActionNodeView({ data }: NodeProps<StoryFlowNode>) {
 export function EndingNodeView({ data }: NodeProps<StoryFlowNode>) {
   const node = data.node as EndingNode;
   return (
-    <Card kind="ending" isStart={data.isStart} width={NODE_SIZE.ending.width}>
+    <Card kind="ending" width={NODE_SIZE.ending.width}>
       {targetHandle}
-      <Header kind="ending" id={node.id} title={node.title} />
+      <Header kind="ending" id={node.id} title={node.title} isStart={data.isStart} />
     </Card>
   );
 }

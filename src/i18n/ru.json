@@ -36,6 +36,7 @@
   "canvas.empty.hint": "Выбери инструмент слева и щёлкни по холсту",
 
   "node.start": "начало",
+  "node.start.hint": "С этого блока начинается история",
   "node.dialogue.empty": "Текст реплики — этап 2",
   "node.choice.option": "Вариант {n}",
   "node.choice.add": "вариант",

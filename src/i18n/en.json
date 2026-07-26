@@ -36,6 +36,7 @@
   "canvas.empty.hint": "Pick a tool on the left and click the canvas",
 
   "node.start": "start",
+  "node.start.hint": "The story begins at this block",
   "node.dialogue.empty": "Line text — stage 2",
   "node.choice.option": "Option {n}",
   "node.choice.add": "option",

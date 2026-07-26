@@ -504,16 +504,15 @@ button {
 }
 
 .node__start {
-  position: absolute;
-  top: -9px;
-  right: 8px;
-  padding: 1px 6px;
+  flex: none;
+  margin-left: auto;
+  padding: 1px 7px;
   background: var(--accent);
   color: #10121a;
   border-radius: 20px;
   font-size: 10px;
   font-weight: 600;
-  z-index: 1;
+  white-space: nowrap;
 }
 
 /* ── Выбор ───────────────────────────────────────────────── */
