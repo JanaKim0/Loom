@@ -2,17 +2,23 @@ import { useI18n } from '../../i18n';
 import { assetUrl } from '../../lib/fileAccess';
 import { useProject } from '../../store/project';
 import type {
+  ActionNode,
   Asset,
   AssetKind,
+  ChoiceNode,
+  ConditionNode,
   DialogueNode,
   EndingNode,
   NoteNode,
   SceneNode,
+  ScreenEffect,
   StagePosition,
   StoryNode,
   TransitionKind,
 } from '../../types/project';
 import { Field } from '../ui';
+import { ConditionEditor, defaultRule } from './ConditionEditor';
+import { EffectsEditor } from './EffectsEditor';
 
 const STAGE_POSITIONS: StagePosition[] = ['left', 'center', 'right'];
 const TRANSITIONS: TransitionKind[] = ['none', 'dissolve', 'fade'];
@@ -41,10 +47,9 @@ export function NodeInspector({ node }: { node: StoryNode }) {
       {node.kind === 'dialogue' && <DialogueFields node={node} />}
       {node.kind === 'ending' && <EndingFields node={node} />}
       {node.kind === 'note' && <NoteFields node={node} />}
-      {node.kind === 'choice' && <div className="notice">{t('inspector.choice.hint')}</div>}
-      {(node.kind === 'condition' || node.kind === 'action') && (
-        <div className="notice">{t('inspector.stage4')}</div>
-      )}
+      {node.kind === 'choice' && <ChoiceFields node={node} />}
+      {node.kind === 'condition' && <ConditionFields node={node} />}
+      {node.kind === 'action' && <ActionFields node={node} />}
 
       {node.kind !== 'note' && node.kind !== 'scene' && (
         <button
@@ -177,6 +182,9 @@ function DialogueFields({ node }: { node: DialogueNode }) {
           onChange={(event) => update({ ...node.data, text: event.target.value })}
         />
       </Field>
+      {state.project.variables.length > 0 && (
+        <div className="muted-small">{t('inspector.text.tip')}</div>
+      )}
 
       <label className="checkbox">
         <input
@@ -256,6 +264,203 @@ function DialogueFields({ node }: { node: DialogueNode }) {
         />
       </Field>
       <AssetPreview id={node.data.cgAssetId} />
+
+      <div className="section__title">{t('inspector.showIf')}</div>
+      {!node.data.condition && state.project.variables.length > 0 && (
+        <button
+          type="button"
+          className="btn btn--small"
+          onClick={() =>
+            update({
+              ...node.data,
+              condition: { mode: 'all', rules: [defaultRule(state.project.variables[0])] },
+            })
+          }
+        >
+          + {t('inspector.addCondition')}
+        </button>
+      )}
+      {node.data.condition && (
+        <ConditionEditor
+          condition={node.data.condition}
+          allowEmpty
+          onChange={(condition) => update({ ...node.data, condition })}
+        />
+      )}
+      {state.project.variables.length === 0 && (
+        <div className="muted-small">{t('logic.noVariables')}</div>
+      )}
+    </>
+  );
+}
+
+function ChoiceFields({ node }: { node: ChoiceNode }) {
+  const { t } = useI18n();
+  const { state, dispatch } = useProject();
+  const hasVariables = state.project.variables.length > 0;
+
+  const update = (data: ChoiceNode['data']) =>
+    dispatch({ type: 'updateNodeData', id: node.id, data });
+
+  const setOption = (id: string, patch: Partial<ChoiceNode['data']['options'][number]>) =>
+    update({
+      ...node.data,
+      options: node.data.options.map((option) =>
+        option.id === id ? { ...option, ...patch } : option,
+      ),
+    });
+
+  return (
+    <>
+      <Field label={t('inspector.prompt')} hint={t('inspector.prompt.hint')}>
+        <input
+          className="input"
+          value={node.data.prompt}
+          onChange={(event) => update({ ...node.data, prompt: event.target.value })}
+        />
+      </Field>
+
+      {node.data.options.map((option, index) => (
+        <div className="option-card" key={option.id}>
+          <div className="option-card__title">
+            {option.text || t('node.choice.option', { n: index + 1 })}
+          </div>
+
+          <div className="section__title">{t('inspector.effects')}</div>
+          <EffectsEditor
+            effects={option.effects}
+            onChange={(effects) => setOption(option.id, { effects })}
+          />
+
+          <div className="section__title">{t('inspector.optionCondition')}</div>
+          {hasVariables && !option.condition && (
+            <button
+              type="button"
+              className="btn btn--small"
+              onClick={() =>
+                setOption(option.id, {
+                  condition: { mode: 'all', rules: [defaultRule(state.project.variables[0])] },
+                })
+              }
+            >
+              + {t('inspector.addCondition')}
+            </button>
+          )}
+          {option.condition && (
+            <ConditionEditor
+              condition={option.condition}
+              allowEmpty
+              onChange={(condition) => setOption(option.id, { condition })}
+            />
+          )}
+          {!hasVariables && <div className="muted-small">{t('logic.noVariables')}</div>}
+        </div>
+      ))}
+
+      <div className="muted-small">{t('inspector.choice.hint')}</div>
+    </>
+  );
+}
+
+function ConditionFields({ node }: { node: ConditionNode }) {
+  const { t } = useI18n();
+  const { dispatch } = useProject();
+
+  return (
+    <>
+      <div className="notice">{t('inspector.condition.hint')}</div>
+      <ConditionEditor
+        condition={node.data.condition}
+        allowEmpty={false}
+        onChange={(condition) =>
+          dispatch({
+            type: 'updateNodeData',
+            id: node.id,
+            data: { condition: condition ?? { mode: 'all', rules: [] } },
+          })
+        }
+      />
+    </>
+  );
+}
+
+const SCREEN_EFFECTS: ScreenEffect[] = ['shake', 'flash', 'blackout'];
+
+function ActionFields({ node }: { node: ActionNode }) {
+  const { t } = useI18n();
+  const { state, dispatch } = useProject();
+  const update = (data: ActionNode['data']) =>
+    dispatch({ type: 'updateNodeData', id: node.id, data });
+
+  const textVariables = state.project.variables.filter((item) => item.type === 'text');
+
+  return (
+    <>
+      <div className="section__title">{t('inspector.effects')}</div>
+      <EffectsEditor
+        effects={node.data.effects}
+        onChange={(effects) => update({ ...node.data, effects })}
+      />
+
+      <Field label={t('inspector.sound')}>
+        <AssetSelect
+          kind="sound"
+          value={node.data.soundAssetId}
+          emptyLabel={t('inspector.noSound')}
+          onChange={(soundAssetId) => update({ ...node.data, soundAssetId })}
+        />
+      </Field>
+
+      <Field label={t('inspector.screenEffect')}>
+        <select
+          className="input"
+          value={node.data.screenEffect ?? ''}
+          onChange={(event) =>
+            update({
+              ...node.data,
+              screenEffect: (event.target.value || null) as ScreenEffect | null,
+            })
+          }
+        >
+          <option value="">{t('inspector.noScreenEffect')}</option>
+          {SCREEN_EFFECTS.map((effect) => (
+            <option key={effect} value={effect}>
+              {t(`inspector.screenEffect.${effect}`)}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      <Field label={t('inspector.ask')} hint={t('inspector.ask.hint')}>
+        <select
+          className="input"
+          value={node.data.inputVariableId ?? ''}
+          disabled={textVariables.length === 0}
+          onChange={(event) =>
+            update({ ...node.data, inputVariableId: event.target.value || null })
+          }
+        >
+          <option value="">
+            {textVariables.length ? t('inspector.noAsk') : t('inspector.needTextVariable')}
+          </option>
+          {textVariables.map((variable) => (
+            <option key={variable.id} value={variable.id}>
+              {variable.name || variable.codeName}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      {node.data.inputVariableId && (
+        <Field label={t('inspector.askPrompt')}>
+          <input
+            className="input"
+            value={node.data.inputPrompt ?? ''}
+            placeholder={t('inspector.askPrompt.placeholder')}
+            onChange={(event) => update({ ...node.data, inputPrompt: event.target.value })}
+          />
+        </Field>
+      )}
     </>
   );
 }

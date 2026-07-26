@@ -38,6 +38,17 @@ export function useExportCommands() {
     const picked = await window.loom!.exporter.pickFolder();
     if (picked.canceled || !picked.dir) return;
 
+    // Папка с чужими файлами и без game/ — почти наверняка промах:
+    // так игра однажды уехала прямо на рабочий стол.
+    const info = await window.loom!.exporter.inspect(picked.dir);
+    if (!info.isEmpty && !info.hasGameDir) {
+      const folderName = picked.dir.split(/[\\/]/).pop() ?? picked.dir;
+      const proceed = window.confirm(
+        t('export.notAProject', { folder: folderName, n: info.entryCount }),
+      );
+      if (!proceed) return;
+    }
+
     setBusy(true);
     try {
       const plan = buildExportPlan(state.project);

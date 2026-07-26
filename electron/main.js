@@ -136,6 +136,27 @@ ipcMain.handle('export:pickFolder', async () => {
   return result.canceled || !dir ? { canceled: true } : { canceled: false, dir };
 });
 
+/** Похожа ли выбранная папка на проект Ren'Py — чтобы не разложить игру посреди чужих файлов. */
+ipcMain.handle('export:inspect', async (_event, dir) => {
+  const entries = await fs.readdir(dir).catch(() => []);
+  const meaningful = entries.filter((name) => !name.startsWith('.') && name !== 'desktop.ini');
+
+  let hasScript = false;
+  try {
+    await fs.access(path.join(dir, 'game', 'script.rpy'));
+    hasScript = true;
+  } catch {
+    // своего script.rpy нет — Loom создаст его сам
+  }
+
+  return {
+    isEmpty: meaningful.length === 0,
+    hasGameDir: entries.includes('game'),
+    hasScript,
+    entryCount: meaningful.length,
+  };
+});
+
 /** Раскладывает готовый план экспорта по диску. */
 ipcMain.handle('export:run', async (_event, { targetDir, projectDir: sourceDir, files, copies }) => {
   const written = [];

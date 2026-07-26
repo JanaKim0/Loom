@@ -816,6 +816,145 @@ button {
   line-height: 1.5;
 }
 
+/* ── Проверка истории ────────────────────────────────────── */
+
+.statusbar__problems {
+  padding: 1px 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 11px;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+
+.statusbar__problems:hover {
+  color: var(--fg);
+  border-color: var(--border-strong);
+}
+
+.statusbar__problems--error {
+  color: var(--node-ending);
+  border-color: color-mix(in srgb, var(--node-ending) 45%, transparent);
+}
+
+.problem-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.problem__button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 9px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--fg-dim);
+  border-radius: 6px;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.problem__button:disabled {
+  cursor: default;
+}
+
+.problem__button:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.problem--error .problem__button {
+  border-left-color: var(--node-ending);
+}
+
+.problem--warning .problem__button {
+  border-left-color: var(--node-choice);
+}
+
+.problem__text {
+  flex: 1;
+}
+
+.problem__subject {
+  color: var(--fg-dim);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 40%;
+}
+
+/* ── Условия и эффекты ───────────────────────────────────── */
+
+.logic-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.input--narrow {
+  width: 74px;
+  flex: none;
+}
+
+.mode-switch {
+  display: flex;
+  gap: 3px;
+}
+
+.mode-switch__btn {
+  padding: 2px 9px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 11px;
+  color: var(--fg-dim);
+  cursor: pointer;
+}
+
+.mode-switch__btn--active {
+  color: var(--fg);
+  border-color: var(--accent);
+}
+
+.btn--small {
+  align-self: flex-start;
+  padding: 3px 9px;
+  font-size: 11px;
+}
+
+.option-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--node-choice);
+  border-radius: var(--radius);
+}
+
+.option-card__title {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ── Блоки на карте ──────────────────────────────────────── */
 
 .node {
@@ -1004,6 +1143,15 @@ button {
 .choice__input:focus {
   outline: none;
   border-color: var(--node-choice);
+}
+
+.choice__mark {
+  flex: none;
+  width: 15px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--node-choice);
 }
 
 .choice__remove {

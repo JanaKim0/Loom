@@ -1,4 +1,5 @@
 import type {
+  ActionNode,
   Asset,
   ChoiceNode,
   DialogueNode,
@@ -8,6 +9,7 @@ import type {
   StagePosition,
   StoryNode,
 } from '../../types/project';
+import { conditionExpression, effectStatements } from './logic';
 import { escapeText, fileName, fileStem, safeName } from './names';
 
 export interface ExportFile {
@@ -168,17 +170,30 @@ export function buildExportPlan(project: LoomProject): ExportPlan {
   }
   files.push({ path: 'game/loom/images.rpy', content: HEADER + imageLines.join('\n') + '\n' });
 
+  files.push({
+    path: 'game/loom/effects.rpy',
+    content:
+      HEADER +
+      [
+        '# Экранные эффекты для блоков «Действие».',
+        'define loom_flash = Fade(0.1, 0.0, 0.4, color="#ffffff")',
+        'define loom_blackout = Fade(0.4, 0.4, 0.4, color="#000000")',
+      ].join('\n') +
+      '\n',
+  });
+
   // ── Сама история ───────────────────────────────────────
   const context: Context = {
     project,
     labels,
     characterName,
+    variableName,
     imageName,
     spriteName,
     warnings,
-    stages: new Map(),
+    stages: resolveStages(project),
+    knownNames: new Set(variableName.values()),
   };
-  context.stages = resolveStages(project);
   const story = flowNodes.map((node) => emitNode(node, context)).join('\n');
   files.push({ path: 'game/loom/story.rpy', content: HEADER + story });
 
@@ -206,11 +221,14 @@ interface Context {
   project: LoomProject;
   labels: Map<string, string>;
   characterName: Map<string, string>;
+  variableName: Map<string, string>;
   imageName: Map<string, string>;
   spriteName: Map<string, string>;
   warnings: string[];
   /** Кто на экране в каждом блоке с учётом наследования от предыдущего. */
   stages: Map<string, DialogueNode['data']['stage']>;
+  /** Имена шкал — по ним разрешаются вставки вида [sympathy_k] в тексте. */
+  knownNames: Set<string>;
 }
 
 const EMPTY_STAGE: DialogueNode['data']['stage'] = { left: null, center: null, right: null };
@@ -289,18 +307,30 @@ function emitNode(node: StoryNode, context: Context): string {
       break;
 
     case 'condition': {
-      // Настоящая проверка появится на этапе 4 — пока идём по ветке «да».
-      context.warnings.push('warn.condition');
-      const yes = outgoing(node.id, 'true', context) ?? outgoing(node.id, 'false', context);
-      body.push('# Условие ещё не настроено (этап 4) — идём по первой ветке');
-      body.push(yes ? `jump ${yes}` : 'return');
+      const yes = outgoing(node.id, 'true', context);
+      const no = outgoing(node.id, 'false', context);
+      const expression = conditionExpression(
+        node.data.condition,
+        context.project.variables,
+        context.variableName,
+      );
+
+      if (!expression) {
+        // Проверять нечего — ветка «да» становится единственной дорогой.
+        context.warnings.push('warn.emptyCondition');
+        body.push(yes ? `jump ${yes}` : no ? `jump ${no}` : 'return');
+        break;
+      }
+
+      body.push(`if ${expression}:`);
+      body.push(`    ${yes ? `jump ${yes}` : 'return'}`);
+      body.push('else:');
+      body.push(`    ${no ? `jump ${no}` : 'return'}`);
       break;
     }
 
     case 'action':
-      context.warnings.push('warn.action');
-      body.push('# Действие ещё не настроено (этап 4)');
-      body.push(...emitNext(node, context));
+      body.push(...emitAction(node, context), ...emitNext(node, context));
       break;
 
     default:
@@ -393,23 +423,65 @@ function emitDialogue(node: DialogueNode, context: Context): string[] {
   }
 
   const speaker = context.project.characters.find((item) => item.id === node.data.speakerId);
-  const text = escapeText(node.data.text);
+  const text = escapeText(node.data.text, context.knownNames);
   const shaped = node.data.isThought ? `{i}${text}{/i}` : text;
 
   if (node.data.text.trim()) {
     const who = speaker ? `${context.characterName.get(speaker.id)} ` : '';
-    lines.push(`${who}"${shaped}"`);
+    const line = `${who}"${shaped}"`;
+    const expression = conditionExpression(
+      node.data.condition,
+      context.project.variables,
+      context.variableName,
+    );
+    // Реплика под условием: не подошло — просто идём дальше.
+    if (expression) lines.push(`if ${expression}:`, `    ${line}`);
+    else lines.push(line);
   }
 
-  if (node.data.condition?.rules.length) context.warnings.push('warn.dialogueCondition');
+  return lines;
+}
 
+const SCREEN_EFFECT_TRANSITION: Record<string, string> = {
+  shake: 'hpunch',
+  flash: 'loom_flash',
+  blackout: 'loom_blackout',
+};
+
+function emitAction(node: ActionNode, context: Context): string[] {
+  const lines = effectStatements(
+    node.data.effects,
+    context.project.variables,
+    context.variableName,
+  );
+
+  if (node.data.soundAssetId) {
+    const asset = context.project.assets.find((item) => item.id === node.data.soundAssetId);
+    if (asset) lines.push(`play sound "loom/sounds/${fileName(asset.path)}"`);
+  }
+
+  if (node.data.screenEffect) {
+    lines.push(`with ${SCREEN_EFFECT_TRANSITION[node.data.screenEffect]}`);
+  }
+
+  if (node.data.inputVariableId) {
+    const name = context.variableName.get(node.data.inputVariableId);
+    if (name) {
+      const prompt = escapeText(node.data.inputPrompt ?? '', context.knownNames);
+      lines.push(`$ ${name} = renpy.input("${prompt}").strip()`);
+    }
+  }
+
+  if (!lines.length) context.warnings.push('warn.emptyAction');
   return lines;
 }
 
 function emitChoice(node: ChoiceNode, context: Context): string[] {
   const lines = ['menu:'];
 
-  if (node.data.prompt.trim()) lines.push(`    "${escapeText(node.data.prompt)}"`);
+  if (node.data.prompt.trim()) {
+    lines.push(`    "${escapeText(node.data.prompt, context.knownNames)}"`);
+  }
 
   const usable = node.data.options.filter((option) => option.text.trim());
   if (!usable.length) {
@@ -418,9 +490,25 @@ function emitChoice(node: ChoiceNode, context: Context): string[] {
   }
 
   for (const option of usable) {
-    if (option.effects.length || option.condition) context.warnings.push('warn.choiceEffects');
     const target = outgoing(node.id, option.id, context);
-    lines.push(`    "${escapeText(option.text)}":`);
+    const guard = conditionExpression(
+      option.condition,
+      context.project.variables,
+      context.variableName,
+    );
+
+    lines.push(
+      `    "${escapeText(option.text, context.knownNames)}"${guard ? ` if ${guard}` : ''}:`,
+    );
+
+    for (const statement of effectStatements(
+      option.effects,
+      context.project.variables,
+      context.variableName,
+    )) {
+      lines.push(`        ${statement}`);
+    }
+
     lines.push(`        ${target ? `jump ${target}` : 'return'}`);
   }
 
@@ -429,7 +517,7 @@ function emitChoice(node: ChoiceNode, context: Context): string[] {
 
 function emitEnding(node: EndingNode, context: Context): string[] {
   const lines: string[] = [];
-  if (node.data.text.trim()) lines.push(`"${escapeText(node.data.text)}"`);
+  if (node.data.text.trim()) lines.push(`"${escapeText(node.data.text, context.knownNames)}"`);
   if (node.data.endingName.trim()) {
     lines.unshift(`# Концовка: ${node.data.endingName.replace(/\r?\n/g, ' ')}`);
   }

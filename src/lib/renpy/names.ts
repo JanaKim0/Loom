@@ -23,13 +23,29 @@ export function safeName(value: string, fallback: string, taken: Set<string>): s
  * Экранирование текста реплики.
  * В Ren'Py квадратные скобки — подстановка переменных, фигурные — теги,
  * поэтому в обычном тексте их надо удваивать.
+ *
+ * Исключение: `[имя_шкалы]`, где имя есть среди шкал проекта, остаётся как есть —
+ * так автор может вставить в реплику имя игрока или число.
  */
-export function escapeText(value: string): string {
-  return value
-    .replace(/\\/g, '\\\\')
-    .replace(/"/g, '\\"')
-    .replace(/\[/g, '[[')
-    .replace(/\{/g, '{{');
+export function escapeText(value: string, knownNames: Set<string> = new Set()): string {
+  const escapeChunk = (chunk: string) =>
+    chunk
+      .replace(/\\/g, '\\\\')
+      .replace(/"/g, '\\"')
+      .replace(/\[/g, '[[')
+      .replace(/\{/g, '{{');
+
+  let result = '';
+  let index = 0;
+  const pattern = /\[([A-Za-z_]\w*)\]/g;
+
+  for (let match = pattern.exec(value); match; match = pattern.exec(value)) {
+    if (!knownNames.has(match[1])) continue;
+    result += escapeChunk(value.slice(index, match.index)) + match[0];
+    index = match.index + match[0].length;
+  }
+
+  return result + escapeChunk(value.slice(index));
 }
 
 /** Имя файла без папок и расширения: assets/backgrounds/park.png → park */

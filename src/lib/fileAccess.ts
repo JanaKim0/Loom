@@ -30,9 +30,17 @@ interface LoomBridge {
   };
   exporter: {
     pickFolder: () => Promise<{ canceled: boolean; dir?: string }>;
+    inspect: (dir: string) => Promise<FolderInfo>;
     run: (payload: ExportPayload) => Promise<ExportResult>;
     reveal: (dir: string) => Promise<void>;
   };
+}
+
+export interface FolderInfo {
+  isEmpty: boolean;
+  hasGameDir: boolean;
+  hasScript: boolean;
+  entryCount: number;
 }
 
 export interface ExportPayload {

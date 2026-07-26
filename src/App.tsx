@@ -2,12 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StoryCanvas } from './canvas/StoryCanvas';
 import { ExportReportDialog } from './components/ExportReportDialog';
 import { InspectorPanel } from './components/InspectorPanel';
+import { ProblemsDialog } from './components/ProblemsDialog';
 import { StatusBar } from './components/StatusBar';
 import { Toolbar } from './components/Toolbar';
 import { TopBar } from './components/TopBar';
 import { useI18n } from './i18n';
 import { useExportCommands } from './lib/useExportCommands';
 import { useProjectCommands } from './lib/useProjectCommands';
+import { validateProject } from './lib/validate';
 import { useProject } from './store/project';
 import { TOOLS } from './tools';
 
@@ -17,6 +19,9 @@ export function App() {
   const { newProject, open, save } = useProjectCommands();
   const { exportProject, report, closeReport, busy } = useExportCommands();
   const [activeTool, setActiveTool] = useState('cursor');
+  const [problemsOpen, setProblemsOpen] = useState(false);
+
+  const issues = useMemo(() => validateProject(state.project), [state.project]);
 
   const resetTool = useCallback(() => setActiveTool('cursor'), []);
 
@@ -74,7 +79,12 @@ export function App() {
       <Toolbar activeTool={activeTool} onSelect={setActiveTool} />
       <StoryCanvas activeTool={activeTool} onToolUsed={resetTool} />
       <InspectorPanel />
-      <StatusBar activeToolLabel={activeToolLabel} />
+      <StatusBar
+        activeToolLabel={activeToolLabel}
+        issues={issues}
+        onOpenProblems={() => setProblemsOpen(true)}
+      />
+      {problemsOpen && <ProblemsDialog issues={issues} onClose={() => setProblemsOpen(false)} />}
       {report && <ExportReportDialog report={report} onClose={closeReport} />}
     </div>
   );

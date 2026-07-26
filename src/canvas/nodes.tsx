@@ -192,6 +192,18 @@ export function ChoiceNodeView({ data }: NodeProps<StoryFlowNode>) {
               }
               onKeyDown={(event) => event.stopPropagation()}
             />
+            {/* Логика настраивается в правой панели, а на карте видно, что она есть. */}
+            {option.effects.length > 0 && (
+              <span className="choice__mark" title={t('node.choice.hasEffects')}>
+                ±
+              </span>
+            )}
+            {option.condition?.rules.length ? (
+              <span className="choice__mark" title={t('node.choice.hasCondition')}>
+                ?
+              </span>
+            ) : null}
+
             {options.length > 1 && (
               <button
                 type="button"

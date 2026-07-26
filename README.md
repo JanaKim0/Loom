@@ -35,7 +35,7 @@ Stats ("sympathy toward K", "friendship", any scale you invent) become Ren'Py va
 | 1 | Story map — nodes, dragging, connections, save/load | ✅ done |
 | 2 | Content — characters, stats, assets, block editor | ✅ done |
 | 3 | Thin export — a linear story runs in Ren'Py; first `.exe` build | ✅ done |
-| 4 | Logic — choices with effects, conditions, validation | ⬜ |
+| 4 | Logic — choices with effects, conditions, validation | ✅ done |
 | 5 | Comfort — themes, zoom, undo, autosave, search, minimap | ⬜ |
 | 6 | Preview — play your story inside Loom | ⬜ |
 | 7 | Full export — branching, stats, assets, problem report | ⬜ |
@@ -62,6 +62,9 @@ and tells you which single line to add.
 
 Sprites stay on screen until you change them: a block with nobody selected repeats
 whatever the previous block showed.
+
+To drop a stat straight into a line, write its code name in square brackets:
+`Hi, [player_name]!`. Any other brackets in the text stay as plain characters.
 
 ## Development
 

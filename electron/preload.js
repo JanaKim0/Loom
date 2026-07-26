@@ -31,6 +31,8 @@ contextBridge.exposeInMainWorld('loom', {
   exporter: {
     /** Диалог выбора папки проекта Ren'Py. → { canceled, dir? } */
     pickFolder: () => ipcRenderer.invoke('export:pickFolder'),
+    /** Что уже лежит в выбранной папке. → { isEmpty, hasGameDir, hasScript, entryCount } */
+    inspect: (dir) => ipcRenderer.invoke('export:inspect', dir),
     /** Пишет файлы и копирует ассеты. → { ok, written, skipped, missing } */
     run: (payload) => ipcRenderer.invoke('export:run', payload),
     /** Открыть папку в проводнике. */
