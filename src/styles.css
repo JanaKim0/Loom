@@ -1435,6 +1435,99 @@ button {
   border-radius: var(--radius);
 }
 
+/* ── Статистика и новый проект ───────────────────────────── */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.stat-cell {
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.stat-cell__value {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.stat-cell__label {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+.stat-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 5px 9px;
+  background: var(--bg);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--fg);
+  text-align: left;
+}
+
+.stat-row--button {
+  cursor: pointer;
+}
+
+.stat-row--button:hover {
+  border-color: var(--accent);
+}
+
+.stat-row__note {
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+.choice-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice-card:hover {
+  border-color: var(--accent);
+}
+
+.choice-card__title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.choice-card__text {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--fg-muted);
+}
+
 /* ── Предпросмотр истории ────────────────────────────────── */
 
 .preview {

@@ -13,8 +13,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "pack": "npm run build && electron-builder --win --dir",
-    "dist": "npm run build && electron-builder --win"
+    "pack": "npm run build && node scripts/build-app.mjs --dir",
+    "dist": "npm run build && node scripts/build-app.mjs"
   },
   "build": {
     "appId": "com.janakim.loom",

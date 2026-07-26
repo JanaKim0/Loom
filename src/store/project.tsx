@@ -39,7 +39,7 @@ const HISTORY_LIMIT = 60;
 const COALESCE_MS = 700;
 
 export type ProjectAction =
-  | { type: 'load'; project: LoomProject; filePath: string | null }
+  | { type: 'load'; project: LoomProject; filePath: string | null; dirty?: boolean }
   | { type: 'reset' }
   | { type: 'saved'; filePath: string }
   | { type: 'setTitle'; title: string }
@@ -107,6 +107,8 @@ function applyAction(state: ProjectState, action: ProjectAction): ProjectState {
         ...initialState(),
         project: action.project,
         filePath: action.filePath,
+        // Пример из шаблона ещё не на диске — считаем его несохранённым.
+        dirty: action.dirty ?? false,
       };
 
     case 'reset':

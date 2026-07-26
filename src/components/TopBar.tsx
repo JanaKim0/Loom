@@ -10,15 +10,19 @@ export function TopBar({
   exporting,
   onPreview,
   canPreview,
+  onNew,
+  onStats,
 }: {
   onExport: () => void;
   exporting: boolean;
   onPreview: () => void;
   canPreview: boolean;
+  onNew: () => void;
+  onStats: () => void;
 }) {
   const { t, language, setLanguage } = useI18n();
   const { state, dispatch } = useProject();
-  const { newProject, open, save } = useProjectCommands();
+  const { open, save } = useProjectCommands();
   const { theme, toggleTheme } = useTheme();
   const [draftTitle, setDraftTitle] = useState(state.project.meta.title);
 
@@ -57,7 +61,7 @@ export function TopBar({
           ↷
         </button>
 
-        <button type="button" className="btn" onClick={newProject}>
+        <button type="button" className="btn" onClick={onNew}>
           {t('topbar.new')}
         </button>
         <button type="button" className="btn" onClick={open}>
@@ -101,6 +105,15 @@ export function TopBar({
             if (event.key === 'Enter') event.currentTarget.blur();
           }}
         />
+        <button
+          type="button"
+          className="btn btn--icon"
+          title={t('topbar.stats')}
+          onClick={onStats}
+        >
+          ∑
+        </button>
+
         <button
           type="button"
           className="btn btn--icon"

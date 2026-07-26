@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StoryCanvas } from './canvas/StoryCanvas';
 import { ExportReportDialog } from './components/ExportReportDialog';
 import { InspectorPanel } from './components/InspectorPanel';
+import { NewProjectDialog } from './components/NewProjectDialog';
 import { PreviewPlayer } from './components/PreviewPlayer';
 import { ProblemsDialog } from './components/ProblemsDialog';
 import { SearchDialog } from './components/SearchDialog';
+import { StatsDialog } from './components/StatsDialog';
 import { StatusBar } from './components/StatusBar';
 import { Toolbar } from './components/Toolbar';
 import { TopBar } from './components/TopBar';
@@ -27,6 +29,8 @@ export function App() {
   const [problemsOpen, setProblemsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [newOpen, setNewOpen] = useState(false);
 
   const hasStory = state.project.nodes.some(
     (node) => node.kind !== 'note' && node.kind !== 'scene',
@@ -56,7 +60,7 @@ export function App() {
           void open();
         } else if (key === 'n') {
           event.preventDefault();
-          newProject();
+          setNewOpen(true);
         } else if (key === 'f') {
           event.preventDefault();
           setSearchOpen(true);
@@ -92,7 +96,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dispatch, hasStory, newProject, open, save]);
+  }, [dispatch, hasStory, open, save]);
 
   // Автосохранение: только для проекта, у которого уже есть файл —
   // спрашивать «куда сохранить» посреди работы было бы издевательством.
@@ -114,6 +118,8 @@ export function App() {
         exporting={busy}
         onPreview={() => setPreviewOpen(true)}
         canPreview={hasStory}
+        onNew={() => setNewOpen(true)}
+        onStats={() => setStatsOpen(true)}
       />
       <Toolbar activeTool={activeTool} onSelect={setActiveTool} />
       <StoryCanvas activeTool={activeTool} onToolUsed={resetTool} />
@@ -123,6 +129,16 @@ export function App() {
         issues={issues}
         onOpenProblems={() => setProblemsOpen(true)}
       />
+      {newOpen && (
+        <NewProjectDialog
+          onClose={() => setNewOpen(false)}
+          onPick={(withExample) => {
+            setNewOpen(false);
+            newProject(withExample);
+          }}
+        />
+      )}
+      {statsOpen && <StatsDialog onClose={() => setStatsOpen(false)} />}
       {previewOpen && <PreviewPlayer onClose={() => setPreviewOpen(false)} />}
       {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
       {problemsOpen && <ProblemsDialog issues={issues} onClose={() => setProblemsOpen(false)} />}

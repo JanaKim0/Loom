@@ -39,7 +39,7 @@ Stats ("sympathy toward K", "friendship", any scale you invent) become Ren'Py va
 | 5 | Comfort — themes, zoom, undo, autosave, search, minimap | ✅ done |
 | 6 | Preview — play your story inside Loom | ✅ done |
 | 7 | Game settings — title, window size, icon, font | ✅ done |
-| 8 | Polish — templates, statistics, installer | ⬜ |
+| 8 | Polish — project template, statistics, installer | ✅ done |
 
 ## What export produces
 
@@ -81,15 +81,13 @@ npm run dev
 
 - `npm run build` — build the renderer
 - `npm run typecheck` — TypeScript check
-- `npm run pack` — build the `.exe` without an installer
-- `npm run dist` — build the installer
+- `npm run pack` — build the app without an installer
+- `npm run dist` — build the installer, it lands in `release/`
 
-If the build fails with `EPERM ... rename release\win-unpacked.tmp`, antivirus is holding
-the folder. Build outside the project directory instead:
-
-```bash
-npx electron-builder --win --dir --config.directories.output=%LOCALAPPDATA%\Temp\loom-release
-```
+The build runs in a temp folder and only the finished installer is copied into
+`release/`. That is not arbitrary: electron-builder unpacks ~300 MB and then renames
+the folder, while antivirus still holds the fresh files — inside the project folder
+that rename fails with `EPERM`.
 
 ## Project file
 

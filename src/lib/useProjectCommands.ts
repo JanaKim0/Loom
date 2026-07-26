@@ -3,6 +3,7 @@ import { useI18n } from '../i18n';
 import { useProject } from '../store/project';
 import { openProjectFile, saveProjectFile, setProjectDir, suggestFileName } from './fileAccess';
 import { LoomFileError, parseProject, serializeProject } from './serialize';
+import { createTemplateProject } from './template';
 
 /** Команды «Новый», «Открыть», «Сохранить», «Сохранить как». */
 export function useProjectCommands() {
@@ -14,11 +15,24 @@ export function useProjectCommands() {
     [state.dirty, t],
   );
 
-  const newProject = useCallback(() => {
-    if (!confirmDiscard()) return;
-    setProjectDir(null);
-    dispatch({ type: 'reset' });
-  }, [confirmDiscard, dispatch]);
+  /** Пустой холст или готовый пример — второй нужен, чтобы было с чего начать. */
+  const newProject = useCallback(
+    (withExample = false) => {
+      if (!confirmDiscard()) return;
+      setProjectDir(null);
+      if (withExample) {
+        dispatch({
+          type: 'load',
+          project: createTemplateProject(t),
+          filePath: null,
+          dirty: true,
+        });
+      } else {
+        dispatch({ type: 'reset' });
+      }
+    },
+    [confirmDiscard, dispatch, t],
+  );
 
   const open = useCallback(async () => {
     if (!confirmDiscard()) return;
