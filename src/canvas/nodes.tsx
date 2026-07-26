@@ -1,6 +1,6 @@
 import { Handle, NodeResizer, Position, type Node, type NodeProps } from '@xyflow/react';
 import { useI18n } from '../i18n';
-import { choiceHeight, createChoiceOption, NODE_SIZE } from '../lib/nodeFactory';
+import { createChoiceOption, NODE_SIZE } from '../lib/nodeFactory';
 import { useProject } from '../store/project';
 import type {
   ActionNode,
@@ -98,8 +98,25 @@ export function SceneNodeView({ data, selected }: NodeProps<StoryFlowNode>) {
           <ToolIcon id="scene" />
         </span>
         <NodeTitle id={node.id} title={node.title} placeholder={t('tools.scene')} />
+        <SceneAssets node={node} />
       </div>
     </div>
+  );
+}
+
+/** Подпись у рамки сцены: какой фон и какая музыка выбраны. */
+function SceneAssets({ node }: { node: SceneNode }) {
+  const { state } = useProject();
+  const background = state.project.assets.find((a) => a.id === node.data.backgroundAssetId);
+  const music = state.project.assets.find((a) => a.id === node.data.musicAssetId);
+  if (!background && !music) return null;
+
+  return (
+    <span className="scene-frame__assets">
+      {background?.name}
+      {background && music && ' · '}
+      {music && `♪ ${music.name}`}
+    </span>
   );
 }
 
@@ -108,14 +125,25 @@ export function SceneNodeView({ data, selected }: NodeProps<StoryFlowNode>) {
 export function DialogueNodeView({ data }: NodeProps<StoryFlowNode>) {
   const node = data.node as DialogueNode;
   const { t } = useI18n();
+  const { state } = useProject();
+  const speaker = state.project.characters.find((item) => item.id === node.data.speakerId);
+  const onStage = Object.values(node.data.stage).filter(Boolean).length;
 
   return (
     <Card kind="dialogue" width={NODE_SIZE.dialogue.width}>
       {targetHandle}
       <Header kind="dialogue" id={node.id} title={node.title} isStart={data.isStart} />
-      <div className="node__body node__body--muted">
-        {node.data.text || t('node.dialogue.empty')}
+      <div className={`node__body${node.data.text ? '' : ' node__body--muted'}`}>
+        {speaker && (
+          <span className="node__speaker" style={{ color: speaker.color }}>
+            {speaker.name || speaker.codeName}:{' '}
+          </span>
+        )}
+        <span className={node.data.isThought ? 'node__thought' : undefined}>
+          {node.data.text || t('node.dialogue.empty')}
+        </span>
       </div>
+      {onStage > 0 && <div className="node__meta">{t('node.dialogue.onStage', { n: onStage })}</div>}
       <Handle type="source" position={Position.Bottom} id="out" />
     </Card>
   );
@@ -138,7 +166,17 @@ export function ChoiceNodeView({ data }: NodeProps<StoryFlowNode>) {
       {targetHandle}
       <Header kind="choice" id={node.id} title={node.title} isStart={data.isStart} />
 
-      <div className="choice__options" style={{ minHeight: choiceHeight(options.length) - 56 }}>
+      <input
+        className="choice__prompt nodrag"
+        value={node.data.prompt}
+        placeholder={t('node.choice.prompt')}
+        onChange={(event) =>
+          dispatch({ type: 'updateNodeData', id: node.id, data: { ...node.data, prompt: event.target.value } })
+        }
+        onKeyDown={(event) => event.stopPropagation()}
+      />
+
+      <div className="choice__options">
         {options.map((option, index) => (
           <div className="choice__option" key={option.id}>
             <input
@@ -228,6 +266,7 @@ export function EndingNodeView({ data }: NodeProps<StoryFlowNode>) {
     <Card kind="ending" width={NODE_SIZE.ending.width}>
       {targetHandle}
       <Header kind="ending" id={node.id} title={node.title} isStart={data.isStart} />
+      {node.data.endingName && <div className="node__body">{node.data.endingName}</div>}
     </Card>
   );
 }

@@ -11,9 +11,9 @@ export const NODE_SIZE: Record<NodeKind, { width: number; height: number }> = {
   note: { width: 212, height: 96 },
 };
 
-/** Высота узла выбора зависит от числа вариантов. */
+/** Высота узла выбора зависит от числа вариантов. Нужна только для геометрии сцен. */
 export function choiceHeight(optionCount: number): number {
-  return 56 + Math.max(optionCount, 1) * 28;
+  return 122 + Math.max(optionCount, 1) * 30;
 }
 
 export function nodeSize(node: StoryNode): { width: number; height: number } {

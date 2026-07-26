@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useI18n } from '../i18n';
 import { useProject } from '../store/project';
-import { openProjectFile, saveProjectFile, suggestFileName } from './fileAccess';
+import { openProjectFile, saveProjectFile, setProjectDir, suggestFileName } from './fileAccess';
 import { LoomFileError, parseProject, serializeProject } from './serialize';
 
 /** Команды «Новый», «Открыть», «Сохранить», «Сохранить как». */
@@ -16,6 +16,7 @@ export function useProjectCommands() {
 
   const newProject = useCallback(() => {
     if (!confirmDiscard()) return;
+    setProjectDir(null);
     dispatch({ type: 'reset' });
   }, [confirmDiscard, dispatch]);
 
@@ -26,11 +27,9 @@ export function useProjectCommands() {
     if (result.canceled || result.content === undefined) return;
 
     try {
-      dispatch({
-        type: 'load',
-        project: parseProject(result.content),
-        filePath: result.filePath ?? null,
-      });
+      const project = parseProject(result.content);
+      setProjectDir(result.filePath ?? null);
+      dispatch({ type: 'load', project, filePath: result.filePath ?? null });
     } catch (error) {
       const reason = error instanceof LoomFileError ? error.reason : 'not-loom';
       window.alert(t(`error.open.${reason}`));
@@ -45,6 +44,7 @@ export function useProjectCommands() {
         suggestFileName(state.project.meta.title, t('app.untitled')),
       );
       if (!result.canceled && result.filePath) {
+        setProjectDir(result.filePath);
         dispatch({ type: 'saved', filePath: result.filePath });
       }
     },

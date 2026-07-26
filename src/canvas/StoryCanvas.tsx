@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   Background,
   BackgroundVariant,
@@ -50,7 +50,7 @@ function CanvasInner({ activeTool, onToolUsed }: StoryCanvasProps) {
   const { state, dispatch } = useProject();
   const { project } = state;
   const { screenToFlowPosition } = useReactFlow();
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const selected = useMemo(() => new Set(state.selection), [state.selection]);
 
   const activeKind = useMemo<NodeKind | null>(
     () => TOOLS.find((tool) => tool.id === activeTool)?.kind ?? null,
@@ -116,7 +116,7 @@ function CanvasInner({ activeTool, onToolUsed }: StoryCanvasProps) {
 
       if (Object.keys(positions).length) dispatch({ type: 'moveNodes', positions });
       if (removed.length) dispatch({ type: 'removeNodes', ids: removed });
-      if (nextSelected) setSelected(nextSelected);
+      if (nextSelected) dispatch({ type: 'setSelection', ids: [...nextSelected] });
     },
     [dispatch, project.nodes, selected],
   );

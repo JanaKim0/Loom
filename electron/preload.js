@@ -19,4 +19,13 @@ contextBridge.exposeInMainWorld('loom', {
     save: (filePath, content, suggestedName) =>
       ipcRenderer.invoke('project:save', { filePath, content, suggestedName }),
   },
+  assets: {
+    /** Сообщает главному процессу, где лежит открытый проект. */
+    setProjectDir: (dir) => ipcRenderer.invoke('project:setDir', dir),
+    /** Диалог выбора картинок или звуков. → { canceled, files? } */
+    pick: (audio) => ipcRenderer.invoke('assets:pick', { audio }),
+    /** Копирует файл внутрь папки проекта. → { ok, reason? } */
+    copy: (sourcePath, relativePath) =>
+      ipcRenderer.invoke('assets:copy', { sourcePath, relativePath }),
+  },
 });

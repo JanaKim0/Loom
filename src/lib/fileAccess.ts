@@ -9,10 +9,24 @@ export interface SaveResult {
   filePath?: string;
 }
 
+export interface PickedFile {
+  sourcePath: string;
+  baseName: string;
+  extension: string;
+}
+
 interface LoomBridge {
   files: {
     open: () => Promise<OpenResult>;
     save: (filePath: string | null, content: string, suggestedName: string) => Promise<SaveResult>;
+  };
+  assets: {
+    setProjectDir: (dir: string | null) => Promise<void>;
+    pick: (audio: boolean) => Promise<{ canceled: boolean; files?: PickedFile[] }>;
+    copy: (
+      sourcePath: string,
+      relativePath: string,
+    ) => Promise<{ ok: boolean; reason?: string }>;
   };
 }
 
@@ -65,6 +79,33 @@ export async function saveProjectFile(
   link.click();
   URL.revokeObjectURL(url);
   return { canceled: false, filePath: link.download };
+}
+
+/** Папка, в которой лежит файл проекта. Рядом с ней живут ассеты. */
+export function projectDirOf(filePath: string | null): string | null {
+  if (!filePath) return null;
+  const cut = filePath.replace(/[\\/][^\\/]*$/, '');
+  return cut === filePath ? null : cut;
+}
+
+/** Сообщает Electron, где искать ассеты открытого проекта. */
+export function setProjectDir(filePath: string | null): void {
+  void window.loom?.assets.setProjectDir(projectDirOf(filePath));
+}
+
+/** Адрес ассета для <img> и <audio>. Вне Electron картинок не будет. */
+export function assetUrl(relativePath: string): string {
+  return `loom-asset://project/${relativePath.split(/[\\/]/).map(encodeURIComponent).join('/')}`;
+}
+
+export async function pickAssetFiles(audio: boolean): Promise<PickedFile[]> {
+  const result = await window.loom?.assets.pick(audio);
+  return result && !result.canceled ? (result.files ?? []) : [];
+}
+
+export async function copyAssetFile(sourcePath: string, relativePath: string): Promise<boolean> {
+  const result = await window.loom?.assets.copy(sourcePath, relativePath);
+  return Boolean(result?.ok);
 }
 
 /** «Моя история.loom» — имя, которое подставится в диалоге сохранения. */
