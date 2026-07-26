@@ -1,0 +1,45 @@
+{
+  "app.name": "Loom",
+  "app.tagline": "визуальный редактор новелл для Ren'Py",
+  "app.untitled": "Без названия",
+
+  "topbar.new": "Новый проект",
+  "topbar.open": "Открыть",
+  "topbar.save": "Сохранить",
+  "topbar.export": "Экспорт в Ren'Py",
+  "topbar.language": "Язык интерфейса",
+
+  "tools.title": "Инструменты",
+  "tools.cursor": "Курсор",
+  "tools.cursor.hint": "Выделять и двигать блоки",
+  "tools.scene": "Сцена",
+  "tools.scene.hint": "Фон и музыка. Рамка, внутри которой лежат блоки",
+  "tools.dialogue": "Диалог",
+  "tools.dialogue.hint": "Одна реплика: кто говорит, текст, спрайты на экране",
+  "tools.choice": "Выбор",
+  "tools.choice.hint": "Игрок выбирает вариант. У каждого свой эффект на шкалы",
+  "tools.condition": "Условие",
+  "tools.condition.hint": "Программа проверяет шкалу и сама направляет ветку",
+  "tools.action": "Действие",
+  "tools.action.hint": "Без текста: изменить шкалу, звук, эффект, спросить имя",
+  "tools.ending": "Конец",
+  "tools.ending.hint": "Концовка истории",
+  "tools.note": "Заметка",
+  "tools.note.hint": "Пометка для себя. В игру не попадает",
+  "tools.connect": "Связь",
+  "tools.connect.hint": "Соединить блоки стрелкой",
+
+  "canvas.empty.title": "Здесь будет карта истории",
+  "canvas.empty.hint": "Холст, блоки и связи появятся на этапе 1",
+
+  "panel.characters": "Персонажи",
+  "panel.variables": "Шкалы",
+  "panel.assets": "Ассеты",
+  "panel.empty.characters": "Персонажей пока нет",
+  "panel.empty.variables": "Шкал пока нет",
+  "panel.empty.assets": "Ассетов пока нет",
+  "panel.comingSoon": "Появится на этапе 2",
+
+  "status.stage": "Этап 0 — фундамент",
+  "status.format": "Формат проекта v{version}"
+}

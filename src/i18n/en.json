@@ -1,0 +1,45 @@
+{
+  "app.name": "Loom",
+  "app.tagline": "visual novel editor for Ren'Py",
+  "app.untitled": "Untitled",
+
+  "topbar.new": "New project",
+  "topbar.open": "Open",
+  "topbar.save": "Save",
+  "topbar.export": "Export to Ren'Py",
+  "topbar.language": "Interface language",
+
+  "tools.title": "Tools",
+  "tools.cursor": "Cursor",
+  "tools.cursor.hint": "Select and move blocks",
+  "tools.scene": "Scene",
+  "tools.scene.hint": "Background and music. A frame that holds blocks inside",
+  "tools.dialogue": "Dialogue",
+  "tools.dialogue.hint": "One line: who speaks, the text, sprites on screen",
+  "tools.choice": "Choice",
+  "tools.choice.hint": "The player picks an option. Each one affects the stats",
+  "tools.condition": "Condition",
+  "tools.condition.hint": "The game checks a stat and picks the branch itself",
+  "tools.action": "Action",
+  "tools.action.hint": "No text: change a stat, play a sound, effect, ask for a name",
+  "tools.ending": "Ending",
+  "tools.ending.hint": "An ending of the story",
+  "tools.note": "Note",
+  "tools.note.hint": "A note to yourself. Never exported to the game",
+  "tools.connect": "Connection",
+  "tools.connect.hint": "Link two blocks with an arrow",
+
+  "canvas.empty.title": "The story map goes here",
+  "canvas.empty.hint": "Canvas, blocks and connections arrive in stage 1",
+
+  "panel.characters": "Characters",
+  "panel.variables": "Stats",
+  "panel.assets": "Assets",
+  "panel.empty.characters": "No characters yet",
+  "panel.empty.variables": "No stats yet",
+  "panel.empty.assets": "No assets yet",
+  "panel.comingSoon": "Arrives in stage 2",
+
+  "status.stage": "Stage 0 — foundation",
+  "status.format": "Project format v{version}"
+}
