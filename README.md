@@ -97,6 +97,15 @@ A project is a single JSON file (`.loom`) holding scenes, texts, connections, ch
 
 Electron · React · TypeScript · Vite
 
+## How this was built
+
+The project is by Jana Kim. The idea, the set of tools, the staging and every
+decision about how the mechanics work are hers; she tested each stage on real use
+and found what did not work (such as connection dots being impossible to hit).
+
+The code was written by **Claude Opus 5** through
+[Claude Code](https://claude.com/claude-code), following her briefs and corrections.
+
 ## License
 
 MIT
