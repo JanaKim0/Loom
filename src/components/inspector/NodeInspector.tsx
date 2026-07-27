@@ -100,7 +100,7 @@ function AssetPreview({ id }: { id: string | null }) {
   const { state } = useProject();
   const asset = state.project.assets.find((item) => item.id === id);
   if (!asset) return null;
-  return <img className="preview" src={assetUrl(asset.path)} alt={asset.name} />;
+  return <img className="asset-preview" src={assetUrl(asset.path)} alt={asset.name} />;
 }
 
 function SceneFields({ node }: { node: SceneNode }) {

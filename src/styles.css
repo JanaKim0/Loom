@@ -727,7 +727,9 @@ button {
   opacity: 1;
 }
 
-.preview {
+/* Картинка фона или CG в правой панели. Имя с приставкой asset- не случайно:
+   раньше класс назывался .preview и своим max-height ужимал окно предпросмотра. */
+.asset-preview {
   width: 100%;
   max-height: 110px;
   object-fit: contain;

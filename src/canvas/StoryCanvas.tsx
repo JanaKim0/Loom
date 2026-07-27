@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Background,
   BackgroundVariant,
@@ -64,6 +64,13 @@ function CanvasInner({ activeTool, onToolUsed }: StoryCanvasProps) {
   const { project } = state;
   const { screenToFlowPosition } = useReactFlow();
   const { theme } = useTheme();
+
+  /**
+   * Замеры блоков, которые присылает холст. Узлы мы пересобираем из проекта на
+   * каждой перерисовке, поэтому размеры надо хранить отдельно — без них
+   * миникарта считает блоки безразмерными и не рисует их вовсе.
+   */
+  const [measured, setMeasured] = useState<Record<string, { width: number; height: number }>>({});
   const selected = useMemo(() => new Set(state.selection), [state.selection]);
 
   const activeKind = useMemo<NodeKind | null>(
@@ -78,11 +85,12 @@ function CanvasInner({ activeTool, onToolUsed }: StoryCanvasProps) {
         type: node.kind,
         position: node.position,
         data: { node, isStart: project.meta.startNodeId === node.id },
+        measured: measured[node.id],
         selected: selected.has(node.id),
         // Рамки сцен всегда под блоками, заметки — над всеми.
         zIndex: node.kind === 'scene' ? 0 : node.kind === 'note' ? 2 : 1,
       })),
-    [project.nodes, project.meta.startNodeId, selected],
+    [project.nodes, project.meta.startNodeId, selected, measured],
   );
 
   const rfEdges = useMemo<RFEdge[]>(
@@ -102,6 +110,7 @@ function CanvasInner({ activeTool, onToolUsed }: StoryCanvasProps) {
   const handleNodesChange = useCallback(
     (changes: NodeChange<StoryFlowNode>[]) => {
       const positions: Record<string, { x: number; y: number }> = {};
+      const sizes: Record<string, { width: number; height: number }> = {};
       const removed: string[] = [];
       let nextSelected: Set<string> | null = null;
 
@@ -125,7 +134,19 @@ function CanvasInner({ activeTool, onToolUsed }: StoryCanvasProps) {
           nextSelected ??= new Set(selected);
           if (change.selected) nextSelected.add(change.id);
           else nextSelected.delete(change.id);
+        } else if (change.type === 'dimensions' && change.dimensions) {
+          sizes[change.id] = change.dimensions;
         }
+      }
+
+      if (Object.keys(sizes).length) {
+        setMeasured((current) => {
+          const changed = Object.entries(sizes).some(
+            ([id, size]) =>
+              current[id]?.width !== size.width || current[id]?.height !== size.height,
+          );
+          return changed ? { ...current, ...sizes } : current;
+        });
       }
 
       if (Object.keys(positions).length) dispatch({ type: 'moveNodes', positions });

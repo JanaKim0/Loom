@@ -5,6 +5,8 @@ Draw your story as a map of blocks — dialogue, choices, conditions, endings �
 
 🇷🇺 [Читать по-русски](README.ru.md)
 
+![The story map in Loom](docs/screenshots/en/story-map.png)
+
 ---
 
 ## Why
@@ -26,6 +28,23 @@ Loom is **not** a replacement for Ren'Py. Ren'Py already gives you the main menu
 | **Note** | A note to yourself — never exported | — |
 
 Stats ("sympathy toward K", "friendship", any scale you invent) become Ren'Py variables. A choice can raise or lower them; a condition, a dialogue block, or even a single choice option can be hidden until a stat is high enough.
+
+## What it looks like
+
+**Block properties.** Select a line and everything in it opens on the right: who
+speaks, the text, whether it is speech or a thought, and who stands left, centre and right.
+
+![The block editor](docs/screenshots/en/block-editor.png)
+
+**Preview.** Press `F5` and play your own story without leaving the editor. The
+live stat readout in the corner shows exactly which branch a given value reaches.
+
+![Playing the story inside the editor](docs/screenshots/en/preview.png)
+
+**Statistics.** Word and line counts, reading time, what the story is made of, and
+the shortest number of lines to each ending.
+
+![Story statistics](docs/screenshots/en/statistics.png)
 
 ## Roadmap
 
