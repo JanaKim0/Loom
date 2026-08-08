@@ -6,3 +6,6 @@ build/icon.ico
 .DS_Store
 Thumbs.db
 .vite/
+
+# локальные настройки Claude Code (у каждого свои)
+.claude/
